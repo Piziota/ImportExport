@@ -3,73 +3,299 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open buyer requests</title>
+<title>Buyer requests dashboard</title>
 <style>
-:root { color-scheme: light dark; --line: light-dark(#d5dadd, #3a4146); --muted: light-dark(#55616a, #a3afb7); --link: light-dark(#0b5a8a, #7cc4ee); }
+:root { color-scheme: light dark; --page: light-dark(#f4f5f6, #101112); --card: light-dark(#fff, #191919); --ink: light-dark(#191919, #efefef); --muted: light-dark(#5c6166, #a2a6aa); --line: light-dark(#dfe2e5, #34373a); --wash: light-dark(#eef3f9, #22292f); --bar: light-dark(#257de0, #338ced); --link: light-dark(#1757ac, #84b9f3); }
 * { box-sizing: border-box; }
-body { font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; background: light-dark(#fff, #15191c); color: light-dark(#1a2024, #e8ecee); }
-h1 { margin: 0; font-size: 1.6rem; }
-p { margin: .4rem 0; }
-.muted { color: var(--muted); font-size: .9rem; }
-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: 1.25rem 0; }
-form label { display: grid; gap: .2rem; font-size: .9rem; }
-form .grow { flex: 1 1 14rem; }
-form .check { display: flex; gap: .4rem; align-items: center; min-height: 2.5rem; }
-input[type=search], select { font: inherit; width: 100%; height: 2.5rem; padding: 0 .6rem; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
-option { background: light-dark(#fff, #15191c); }
-ul { list-style: none; margin: 0; padding: 0; }
-li { border-top: 1px solid var(--line); padding: 1rem 0; }
-h2 { font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+main { max-width: 84rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; display: grid; gap: 1rem; }
+main > *, .charts > * { min-width: 0; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
+h1 { font-size: 1.4rem; margin: 0; }
+h2 { font-size: .95rem; margin: 0; }
+.muted { color: var(--muted); }
 a { color: var(--link); }
+button, input, select, summary { font: inherit; color: inherit; }
+button, summary { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--bar); outline-offset: 2px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
+
+.filters { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; padding: .75rem; }
+.control { height: 2.4rem; padding: 0 .7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+.search { flex: 1 1 13rem; min-width: 0; }
+.filters label.check { display: flex; gap: .4rem; align-items: center; height: 2.4rem; }
+.menu { position: relative; }
+.menu summary { list-style: none; display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary::after { content: ""; width: .4rem; height: .4rem; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.menu.on summary { border-color: var(--bar); background: var(--wash); }
+.panel { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; width: 17rem; max-width: calc(100vw - 3.5rem); max-height: 20rem; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .35rem; box-shadow: 0 8px 24px #0003; }
+.panel label { display: flex; gap: .5rem; align-items: center; padding: .35rem .45rem; border-radius: 4px; }
+.panel label:hover { background: var(--wash); }
+.panel label span:last-child { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.plain { border: 0; background: none; color: var(--link); padding: .4rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips:empty { display: none; }
+.chips button { border: 1px solid var(--bar); background: var(--wash); border-radius: 99px; padding: .2rem .7rem; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.stats strong { display: block; font-size: 1.7rem; line-height: 1.2; font-weight: 600; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+.charts p { margin: .1rem 0 .6rem; }
+.bar { display: grid; grid-template-columns: 11.5rem 1fr; gap: .6rem; align-items: center; width: 100%; padding: .2rem .3rem; border: 0; border-radius: 4px; background: none; text-align: left; }
+.bar:hover { background: var(--wash); }
+.bar > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track { display: flex; align-items: center; gap: .4rem; font-variant-numeric: tabular-nums; }
+.track i { height: 12px; min-width: 2px; background: var(--bar); border-radius: 0 4px 4px 0; }
+.dim .bar[aria-pressed=false] i { opacity: .35; }
+.bar[aria-pressed=true] { font-weight: 600; }
+
+.tablehead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); padding: 0; }
+th button { border: 0; background: none; padding: .5rem; font-weight: 600; color: var(--muted); }
+th[aria-sort] button { color: var(--ink); }
+th[aria-sort=ascending] button::after { content: " ↑"; }
+th[aria-sort=descending] button::after { content: " ↓"; }
+td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.title { border: 0; background: none; padding: 0; text-align: left; font-weight: 600; color: var(--link); overflow-wrap: anywhere; }
+.detail td { background: var(--wash); }
+.detail p { margin: 0 0 .5rem; max-width: 75ch; }
+.pager { display: flex; justify-content: flex-end; align-items: center; gap: .6rem; margin-top: .75rem; }
+button.control:disabled { opacity: .45; cursor: default; }
+
+@media (max-width: 800px) {
+  .charts { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .menu { position: static; }
+  .filters { position: relative; }
+  .panel { top: 100%; left: .75rem; right: .75rem; width: auto; }
+  thead { display: none; }
+  table, tbody { display: block; }
+  tr { display: flex; flex-wrap: wrap; gap: .1rem .8rem; border-bottom: 1px solid var(--line); padding: .7rem 0; }
+  td { border: 0; padding: 0; color: var(--muted); }
+  td.req { order: -1; flex-basis: 100%; }
+  td.exp::before { content: "Open until "; }
+  .detail { padding: 0; } .detail td { padding: .7rem; color: inherit; width: 100%; }
+}
+@media (max-width: 420px) { .bar { grid-template-columns: 9rem 1fr; } }
 </style>
 </head>
 <body>
-<h1>Open buyer requests</h1>
-<p class="muted" id="updated"></p>
-<form id="filters">
-  <label class="grow">Search <input type="search" id="q" placeholder="e.g. textile, spices, packaging"></label>
-  <label>Buyer country <select id="country"><option value="">All</option></select></label>
-  <label>Agreement <select id="deal"><option value="">All</option></select></label>
+<main>
+<header>
+  <h1>Buyer requests dashboard</h1>
+  <span class="muted" id="updated"></span>
+</header>
+
+<section class="card filters" aria-label="Filters">
+  <select id="days" class="control" aria-label="Published">
+    <option value="">Published any time</option>
+    <option value="7">Last 7 days</option>
+    <option value="30">Last 30 days</option>
+    <option value="90">Last 90 days</option>
+  </select>
+  <details class="menu" id="m-categories"><summary class="control"></summary><div class="panel"></div></details>
+  <details class="menu" id="m-country"><summary class="control"></summary><div class="panel"></div></details>
+  <details class="menu" id="m-partnership"><summary class="control"></summary><div class="panel"></div></details>
+  <input type="search" id="q" class="control search" placeholder="Search product or keyword" aria-label="Search">
   <label class="check"><input type="checkbox" id="india" checked> Open to Indian suppliers</label>
-</form>
-<p id="count" role="status">Loading…</p>
-<ul id="list"></ul>
-<p class="muted">Source: <a href="https://een.ec.europa.eu/partnering-opportunities">Enterprise Europe Network</a>, © European Union, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Filtered and reformatted.</p>
+  <button type="button" class="plain" id="reset">Reset</button>
+</section>
+<div class="chips" id="chips"></div>
+
+<section class="stats" aria-label="Summary">
+  <div class="card"><span class="muted">Matching requests</span><strong id="s-total">–</strong></div>
+  <div class="card"><span class="muted">Published in last 30 days</span><strong id="s-new">–</strong></div>
+  <div class="card"><span class="muted">Closing in next 30 days</span><strong id="s-closing">–</strong></div>
+  <div class="card"><span class="muted">Buyer countries</span><strong id="s-countries">–</strong></div>
+</section>
+
+<section class="charts">
+  <div class="card"><h2>Requests by category</h2><p class="muted" id="n-categories"></p><div id="c-categories"></div></div>
+  <div class="card"><h2>Requests by buyer country</h2><p class="muted" id="n-country"></p><div id="c-country"></div></div>
+</section>
+
+<section class="card">
+  <div class="tablehead"><h2 id="count" role="status">Loading…</h2><button type="button" class="control" id="csv">Download CSV</button></div>
+  <table>
+    <thead><tr id="heads"></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="pager"><button type="button" class="control" id="prev">Previous</button><span id="page"></span><button type="button" class="control" id="next">Next</button></div>
+</section>
+
+<footer class="muted">Source: <a href="https://een.ec.europa.eu/partnering-opportunities">Enterprise Europe Network</a>, © European Union, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Filtered, grouped into categories and reformatted.</footer>
+</main>
 <script>
 const $ = id => document.getElementById(id);
-const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
+const FACETS = { categories: 'Category', country: 'Buyer country', partnership: 'Agreement' };
+const COLUMNS = [['published', 'Published'], ['title', 'Request'], ['country', 'Buyer country'], ['categories', 'Category'], ['partnership', 'Agreement'], ['expires', 'Open until']];
+const PER_PAGE = 25, TOP = 8;
+const picked = { categories: new Set(), country: new Set(), partnership: new Set() };
+let leads = [], shown = [], sort = 'published', dir = -1, page = 0;
+
+const day = offset => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+const values = (l, key) => [].concat(l[key]);
 const openToIndia = l => l.targets.includes('India') || l.targets.includes('All countries');
+const showDate = s => new Date(s + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-fetch('leads.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(({ updated, leads }) => {
-  const today = new Date().toISOString().slice(0, 10);
-  leads = leads.filter(l => l.expires >= today);
-  $('updated').textContent = 'Updated ' + new Date(updated).toLocaleString();
-  const fill = (id, values) => [...new Set(values)].sort().forEach(v => $(id).add(new Option(v, v)));
-  fill('country', leads.map(l => l.country));
-  fill('deal', leads.flatMap(l => l.partnership));
+// `skip` leaves one facet out, so its own menu and chart keep showing the alternatives.
+function matching(skip) {
+  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const since = $('days').value && day(-$('days').value);
+  return leads.filter(l => (!since || l.published >= since)
+    && (!$('india').checked || openToIndia(l))
+    && words.every(w => l.text.includes(w))
+    && Object.keys(FACETS).every(k => k === skip || !picked[k].size || values(l, k).some(v => picked[k].has(v))));
+}
+function tally(key) {
+  const n = new Map([...picked[key]].map(v => [v, 0]));
+  for (const l of matching(key)) for (const v of values(l, key)) n.set(v, (n.get(v) || 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+function toggle(key, value) {
+  if (!picked[key].delete(value)) picked[key].add(value);
+  update();
+}
 
-  function render() {
-    const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-    const shown = leads.filter(l => {
-      const text = (l.title + ' ' + l.summary + ' ' + l.reference).toLowerCase();
-      return words.every(w => text.includes(w))
-        && (!$('country').value || l.country === $('country').value)
-        && (!$('deal').value || l.partnership.includes($('deal').value))
-        && (!$('india').checked || openToIndia(l));
-    });
-    $('count').textContent = `${shown.length} of ${leads.length} requests`;
-    $('list').replaceChildren(...shown.map(l => {
-      const li = el('li', ''), h = el('h2', ''), a = el('a', l.title);
-      a.href = l.url;
-      h.append(a);
-      li.append(h, el('p', [l.country, l.partnership.join(', '), `Published ${l.published}`, `Open until ${l.expires}`, l.reference].filter(Boolean).join(' · '), 'muted'), el('p', l.summary));
-      return li;
-    }));
+function drawMenu(key, counts) {
+  const menu = $('m-' + key), panel = menu.querySelector('.panel'), size = picked[key].size;
+  menu.classList.toggle('on', size > 0);
+  menu.querySelector('summary').textContent = FACETS[key] + (size ? ` (${size})` : '');
+  const focused = panel.contains(document.activeElement) && document.activeElement.value;
+  const top = panel.scrollTop;
+  panel.replaceChildren(...[...counts].sort((a, b) => a[0].localeCompare(b[0])).map(([v, n]) => {
+    const label = el('label'), box = el('input');
+    box.type = 'checkbox'; box.value = v; box.checked = picked[key].has(v);
+    box.onchange = () => toggle(key, v);
+    label.append(box, el('span', v), el('span', n));
+    return label;
+  }));
+  panel.scrollTop = top;
+  if (focused) [...panel.querySelectorAll('input')].find(b => b.value === focused)?.focus();
+}
+function drawBars(key, counts) {
+  const box = $('c-' + key), max = Math.max(1, ...counts.map(c => c[1]));
+  const focused = box.contains(document.activeElement) && document.activeElement.dataset.value;
+  box.classList.toggle('dim', picked[key].size > 0);
+  const list = counts.filter(([v], i) => i < TOP || picked[key].has(v));
+  box.replaceChildren(...list.map(([v, n]) => {
+    const b = el('button', '', 'bar'), track = el('span', '', 'track'), fill = el('i');
+    b.type = 'button'; b.title = `${v}: ${n}`; b.dataset.value = v;
+    b.setAttribute('aria-pressed', picked[key].has(v));
+    fill.style.width = `calc((100% - 2.5rem) * ${n / max})`;
+    track.append(fill, el('span', n));
+    b.append(el('span', v), track);
+    b.onclick = () => toggle(key, v);
+    return b;
+  }));
+  if (!list.length) box.append(el('p', 'Nothing matches these filters.', 'muted'));
+  if (focused) [...box.children].find(b => b.dataset.value === focused)?.focus();
+  return list.length;
+}
+function drawTable() {
+  const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
+  page = Math.min(page, pages - 1);
+  $('heads').replaceChildren(...COLUMNS.map(([key, name]) => {
+    const th = el('th'), b = el('button', name);
+    if (key === sort) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+    b.type = 'button'; b.dataset.sort = key;
+    th.append(b);
+    return th;
+  }));
+  $('rows').replaceChildren(...shown.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map(l => {
+    const tr = el('tr'), req = el('td', '', 'req'), b = el('button', l.title, 'title');
+    b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => {
+      const open = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', !open);
+      if (open) return tr.nextSibling.remove();
+      const row = el('tr', '', 'detail'), td = el('td'), a = el('a', 'View and contact on EEN');
+      td.colSpan = COLUMNS.length;
+      a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+      td.append(el('p', l.summary),
+        el('p', 'Keywords: ' + l.keywords.map(k => k.replace(/^\d+ - /, '')).join('; '), 'muted'),
+        el('p', 'Looking for partners in: ' + (l.targets.includes('All countries') ? 'All countries' : l.targets.join(', ')), 'muted'),
+        el('p', 'Reference: ' + l.reference, 'muted'), a);
+      row.append(td);
+      tr.after(row);
+    };
+    req.append(b);
+    tr.append(el('td', showDate(l.published), 'date'), req, el('td', l.country), el('td', l.categories.join(', ')), el('td', l.partnership.map(p => p.replace(' agreement', '')).join(', ')), el('td', showDate(l.expires), 'date exp'));
+    return tr;
+  }));
+  $('count').textContent = shown.length ? `${shown.length} of ${leads.length} requests` : 'No requests match. Remove a filter or press Reset.';
+  $('page').textContent = `Page ${page + 1} of ${pages}`;
+  $('prev').disabled = page === 0;
+  $('next').disabled = page >= pages - 1;
+  $('csv').disabled = !shown.length;
+}
+function sortShown() {
+  shown.sort((a, b) => dir * String(a[sort]).localeCompare(String(b[sort])) || b.published.localeCompare(a.published));
+}
+function update() {
+  page = 0;
+  shown = matching();
+  sortShown();
+  const counts = Object.fromEntries(Object.keys(FACETS).map(k => [k, tally(k)]));
+  for (const k in FACETS) drawMenu(k, counts[k]);
+  for (const k of ['categories', 'country']) {
+    const bars = drawBars(k, counts[k]), total = counts[k].length;
+    $('n-' + k).textContent = 'Click to filter.' + (total > bars ? ` Showing ${bars} of ${total}; all are in the filter above.` : '') + (k === 'categories' ? ' A request can be in several.' : '');
   }
-  $('filters').addEventListener('input', render);
-  $('filters').addEventListener('submit', e => e.preventDefault());
-  render();
-}).catch(() => { $('count').textContent = 'Could not load leads.json. Run scrape.py, then open this page through a web server.'; });
+  $('chips').replaceChildren(...Object.keys(FACETS).flatMap(k => [...picked[k]].map(v => {
+    const b = el('button', v + ' ×');
+    b.type = 'button'; b.setAttribute('aria-label', 'Remove filter ' + v);
+    b.onclick = () => toggle(k, v);
+    return b;
+  })));
+  $('s-total').textContent = shown.length;
+  $('s-new').textContent = shown.filter(l => l.published >= day(-30)).length;
+  $('s-closing').textContent = shown.filter(l => l.expires <= day(30)).length;
+  $('s-countries').textContent = new Set(shown.map(l => l.country)).size;
+  drawTable();
+}
+function downloadCsv() {
+  const cell = v => { v = [].concat(v).join('; '); return '"' + (/^[=+\-@]/.test(v) ? "'" + v : v).replaceAll('"', '""') + '"'; };
+  const keys = ['reference', 'published', 'expires', 'title', 'country', 'categories', 'partnership', 'summary', 'targets', 'url'];
+  const csv = '\ufeff' + [keys, ...shown.map(l => keys.map(k => l[k]))].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `buyer-requests-${day(0)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+$('heads').onclick = e => {
+  const key = e.target.dataset.sort;
+  if (!key) return;
+  dir = key === sort ? -dir : key === 'published' ? -1 : 1;
+  sort = key; page = 0;
+  sortShown(); drawTable();
+  $('heads').querySelector(`[data-sort=${key}]`).focus();
+};
+$('days').onchange = $('q').oninput = $('india').onchange = update;
+$('prev').onclick = () => { page--; drawTable(); };
+$('next').onclick = () => { page++; drawTable(); };
+$('csv').onclick = downloadCsv;
+$('reset').onclick = () => {
+  for (const k in picked) picked[k].clear();
+  $('q').value = ''; $('days').value = ''; $('india').checked = true;
+  update();
+};
+const menus = [...document.querySelectorAll('.menu')];
+document.addEventListener('click', e => menus.forEach(m => { if (!e.composedPath().includes(m)) m.open = false; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') menus.forEach(m => { if (m.open) { m.open = false; m.querySelector('summary').focus(); } }); });
+
+fetch('leads.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
+  leads = data.leads.filter(l => l.expires >= day(0));
+  for (const l of leads) l.text = [l.title, l.summary, l.reference, l.country, ...l.categories, ...l.keywords].join(' ').toLowerCase();
+  $('updated').textContent = 'Updated ' + new Date(data.updated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  update();
+}).catch(() => { $('count').textContent = 'Could not load the requests. Please reload the page.'; });
 </script>
 </body>
 </html>

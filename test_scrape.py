@@ -1,6 +1,6 @@
 import unittest
 
-from scrape import parse_detail, parse_list
+from scrape import categorise, parse_detail, parse_list
 
 CARD = """<article
   class="ecl-card"
@@ -28,6 +28,13 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(lead["country"], "Germany")
         self.assertEqual(lead["targets"], ["India", "France"])
         self.assertEqual((lead["published"], lead["expires"]), ("2026-12-21", "2027-12-21"))
+
+    def test_categories_use_longest_prefix(self):
+        self.assertEqual(
+            categorise(["09004003 - Textiles", "09004001 - Business products", "07003002 - Health food"]),
+            ["Clothing & textiles", "Food & drink", "Other manufacturing"],
+        )
+        self.assertEqual(categorise([]), ["Other"])
 
 
 if __name__ == "__main__":

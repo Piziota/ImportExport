@@ -20,6 +20,44 @@ LIST_URL = BASE + "/partnering-opportunities?f%5B0%5D=p%3A4294&page={}"
 OUT = Path(__file__).parent / "site" / "leads.json"
 EXCLUDED_COUNTRIES = {"India", "China", "Hong Kong", "Macau", "Macao"}
 MAX_PAGES = 200
+# EEN market keywords start with a code; the longest matching prefix wins.
+CATEGORIES = {
+    "01": "IT, software & telecom",
+    "02": "IT, software & telecom",
+    "03": "Electronics & electrical",
+    "04": "Health, medical & biotech",
+    "05": "Health, medical & biotech",
+    "05008002": "Food & drink",
+    "05009001": "Food & drink",
+    "05009003": "Agriculture & forestry",
+    "06": "Energy",
+    "07": "Other consumer goods",
+    "07001": "Sports, toys & leisure",
+    "07002002": "Clothing & textiles",
+    "07003": "Food & drink",
+    "07004001": "Clothing & textiles",
+    "07004002": "Beauty & personal care",
+    "07004003": "Home, furniture & garden",
+    "07004004": "Home, furniture & garden",
+    "07004005": "Home, furniture & garden",
+    "07004006": "Home, furniture & garden",
+    "07005": "Services & tourism",
+    "08": "Machinery & industrial",
+    "08001": "Chemicals, metals & materials",
+    "08001022": "Agriculture & forestry",
+    "08004": "Water, waste & recycling",
+    "09": "Services & tourism",
+    "09001": "Transport & vehicles",
+    "09003004": "Wholesale & distribution",
+    "09004": "Other manufacturing",
+    "09004002": "Home, furniture & garden",
+    "09004003": "Clothing & textiles",
+    "09004006": "Packaging & printing",
+    "09004007": "Packaging & printing",
+    "09005": "Agriculture & forestry",
+    "09007": "Construction & building",
+    "09008": "Energy",
+}
 
 
 def fetch(url, tries=3):
@@ -38,6 +76,15 @@ def fetch(url, tries=3):
 
 def text(fragment):
     return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
+
+
+def categorise(keywords):
+    names = set()
+    for keyword in keywords:
+        code = keyword.split(" ")[0]
+        match = max((p for p in CATEGORIES if code.startswith(p)), key=len, default=None)
+        names.add(CATEGORIES.get(match, "Other"))
+    return sorted(names) or ["Other"]
 
 
 def parse_list(page):
@@ -68,6 +115,7 @@ def parse_detail(page, url):
         "summary": text(summary[1]) if summary else "",
         "country": fields["Company's Country"][0],
         "targets": fields.get("Targeted Countries", []),
+        "keywords": fields.get("Market keywords", []),
         "partnership": fields.get("Type of partnership", []),
         "published": start,
         "expires": end,
@@ -92,7 +140,7 @@ def main():
 
         def lead(row):
             ref, url = row
-            if ref in known:
+            if "keywords" in known.get(ref, {}):
                 return known[ref]
             try:
                 return parse_detail(fetch(url), url)
@@ -109,6 +157,8 @@ def main():
         x for x in leads
         if x and x["expires"] >= today and x["country"] not in EXCLUDED_COUNTRIES
     ]
+    for x in kept:
+        x["categories"] = categorise(x["keywords"])
     kept.sort(key=lambda x: (x["published"], x["reference"]), reverse=True)
     updated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     OUT.write_text(json.dumps({"updated": updated, "leads": kept}, ensure_ascii=False, indent=1) + "\n", "utf-8")
