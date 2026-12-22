@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open buyer requests</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#d5dadd, #3a4146); --muted: light-dark(#55616a, #a3afb7); --link: light-dark(#0b5a8a, #7cc4ee); }
+* { box-sizing: border-box; }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; background: light-dark(#fff, #15191c); color: light-dark(#1a2024, #e8ecee); }
+h1 { margin: 0; font-size: 1.6rem; }
+p { margin: .4rem 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: 1.25rem 0; }
+form label { display: grid; gap: .2rem; font-size: .9rem; }
+form .grow { flex: 1 1 14rem; }
+form .check { display: flex; gap: .4rem; align-items: center; min-height: 2.5rem; }
+input[type=search], select { font: inherit; width: 100%; height: 2.5rem; padding: 0 .6rem; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
+option { background: light-dark(#fff, #15191c); }
+ul { list-style: none; margin: 0; padding: 0; }
+li { border-top: 1px solid var(--line); padding: 1rem 0; }
+h2 { font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; }
+a { color: var(--link); }
+</style>
+</head>
+<body>
+<h1>Open buyer requests</h1>
+<p class="muted" id="updated"></p>
+<form id="filters">
+  <label class="grow">Search <input type="search" id="q" placeholder="e.g. textile, spices, packaging"></label>
+  <label>Buyer country <select id="country"><option value="">All</option></select></label>
+  <label>Agreement <select id="deal"><option value="">All</option></select></label>
+  <label class="check"><input type="checkbox" id="india" checked> Open to Indian suppliers</label>
+</form>
+<p id="count" role="status">Loading…</p>
+<ul id="list"></ul>
+<p class="muted">Source: <a href="https://een.ec.europa.eu/partnering-opportunities">Enterprise Europe Network</a>, © European Union, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Filtered and reformatted.</p>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const openToIndia = l => l.targets.includes('India') || l.targets.includes('All countries');
+
+fetch('leads.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(({ updated, leads }) => {
+  const today = new Date().toISOString().slice(0, 10);
+  leads = leads.filter(l => l.expires >= today);
+  $('updated').textContent = 'Updated ' + new Date(updated).toLocaleString();
+  const fill = (id, values) => [...new Set(values)].sort().forEach(v => $(id).add(new Option(v, v)));
+  fill('country', leads.map(l => l.country));
+  fill('deal', leads.flatMap(l => l.partnership));
+
+  function render() {
+    const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+    const shown = leads.filter(l => {
+      const text = (l.title + ' ' + l.summary + ' ' + l.reference).toLowerCase();
+      return words.every(w => text.includes(w))
+        && (!$('country').value || l.country === $('country').value)
+        && (!$('deal').value || l.partnership.includes($('deal').value))
+        && (!$('india').checked || openToIndia(l));
+    });
+    $('count').textContent = `${shown.length} of ${leads.length} requests`;
+    $('list').replaceChildren(...shown.map(l => {
+      const li = el('li', ''), h = el('h2', ''), a = el('a', l.title);
+      a.href = l.url;
+      h.append(a);
+      li.append(h, el('p', [l.country, l.partnership.join(', '), `Published ${l.published}`, `Open until ${l.expires}`, l.reference].filter(Boolean).join(' · '), 'muted'), el('p', l.summary));
+      return li;
+    }));
+  }
+  $('filters').addEventListener('input', render);
+  $('filters').addEventListener('submit', e => e.preventDefault());
+  render();
+}).catch(() => { $('count').textContent = 'Could not load leads.json. Run scrape.py, then open this page through a web server.'; });
+</script>
+</body>
+</html>

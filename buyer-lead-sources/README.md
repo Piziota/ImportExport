@@ -22,8 +22,8 @@ B2BMap is counted in group A. Its CSV status is `scraped_then_blocked`.
 Status: `scraped`, except B2BMap (`scraped_then_blocked`).
 
 - **ExportersIndia** (Global) — https://www.exportersindia.com/buyers/ — working, best source; gave all 15 leads on 22 Dec. Roughly 95% of its requests come from buyers in India. Full buyer contacts need a paid plan.
-- **Enterprise Europe Network** (Europe) — https://een.ec.europa.eu/partnering-opportunities?type=BR — working; 16 EU leads in testing. Keep only Business Request profiles.
-- **ExportBureau** (Global) — https://www.exportbureau.com/trade_leads.html — worked in the portal's test.
+- **Enterprise Europe Network** (Europe) — https://een.ec.europa.eu/partnering-opportunities?f%5B0%5D=p%3A4294 — working; 398 open Business Requests on 22 Dec. The earlier ?type=BR link did not filter. Used by `scrape.py`.
+- **ExportBureau** (Global) — https://www.exportbureau.com/trade_leads.html — worked in the portal's test, but robots.txt disallows crawlers other than named search engines. Not used.
 - **B2BMap** (Global) — https://b2bmap.com/buyleads — worked at first, blocked (403) on 22 Dec.
 
 ## B. Blocked automated requests or needs login (24)
@@ -124,4 +124,9 @@ Being able to scrape a site does not mean its listings can be resold.
 
 Go4WorldBusiness's terms (https://www.go4worldbusiness.com/terms) prohibit commercial reuse and compiling a database, manually or automatically.
 
-The terms of the four sources in group A have not yet been reviewed.
+Group A, checked on 22 Dec 2026 (a reading of the public pages, not legal advice):
+
+- **Enterprise Europe Network**: the legal notice allows reuse with attribution (CC BY 4.0), except where a notice says otherwise. Used.
+- **ExportersIndia**: the terms do not mention scraping, but bar copying or commercially exploiting the company's content without written permission. Most buyers are also in India, which is excluded. Not used.
+- **ExportBureau**: robots.txt disallows all crawlers except a few named search engines. Not used.
+- **B2BMap**: still refuses automated requests (403). Not used.

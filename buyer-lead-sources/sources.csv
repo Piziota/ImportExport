@@ -1,7 +1,7 @@
 name,region,status,detail,url,last_checked
 ExportersIndia,Global,scraped,"working, best source; gave all 15 leads on 22 Dec. Roughly 95% of its requests come from buyers in India. Full buyer contacts need a paid plan.",https://www.exportersindia.com/buyers/,2026-12-22
-Enterprise Europe Network,Europe,scraped,working; 16 EU leads in testing. Keep only Business Request profiles.,https://een.ec.europa.eu/partnering-opportunities?type=BR,2026-12-22
-ExportBureau,Global,scraped,worked in the portal's test.,https://www.exportbureau.com/trade_leads.html,2026-12-22
+Enterprise Europe Network,Europe,scraped,working; 398 open Business Requests on 22 Dec. The earlier ?type=BR link did not filter.,https://een.ec.europa.eu/partnering-opportunities?f%5B0%5D=p%3A4294,2026-12-22
+ExportBureau,Global,scraped,"worked in the portal's test, but robots.txt disallows crawlers other than named search engines. Not used.",https://www.exportbureau.com/trade_leads.html,2026-12-22
 B2BMap,Global,scraped_then_blocked,"worked at first, blocked (403) on 22 Dec.",https://b2bmap.com/buyleads,2026-12-22
 Go4WorldBusiness,Global,blocked,Blocked automated requests or needs a login.,https://www.go4worldbusiness.com/,2026-12-22
 TradeWheel,Global,blocked,Blocked automated requests or needs a login.,https://www.tradewheel.com/buyers/,2026-12-22
