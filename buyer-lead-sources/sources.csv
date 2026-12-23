@@ -1,59 +1,66 @@
-name,region,status,detail,url,last_checked
-ExportersIndia,Global,scraped,"working, best source; gave all 15 leads on 22 Dec. Roughly 95% of its requests come from buyers in India. Full buyer contacts need a paid plan.",https://www.exportersindia.com/buyers/,2026-12-22
-Enterprise Europe Network,Europe,scraped,working; 398 open Business Requests on 22 Dec. The earlier ?type=BR link did not filter.,https://een.ec.europa.eu/partnering-opportunities?f%5B0%5D=p%3A4294,2026-12-22
-ExportBureau,Global,scraped,"worked in the portal's test, but robots.txt disallows crawlers other than named search engines. Not used.",https://www.exportbureau.com/trade_leads.html,2026-12-22
-B2BMap,Global,scraped_then_blocked,"worked at first, blocked (403) on 22 Dec.",https://b2bmap.com/buyleads,2026-12-22
-Go4WorldBusiness,Global,blocked,Blocked automated requests or needs a login.,https://www.go4worldbusiness.com/,2026-12-22
-TradeWheel,Global,blocked,Blocked automated requests or needs a login.,https://www.tradewheel.com/buyers/,2026-12-22
-EC21,Global,blocked,Blocked automated requests or needs a login.,https://www.ec21.com/buying-leads/,2026-12-22
-ExportHub,Global,blocked,Blocked automated requests or needs a login.,https://www.exporthub.com/buyers/,2026-12-22
-TradeKey,Global,blocked,Blocked automated requests or needs a login.,https://www.tradekey.com/,2026-12-22
-TradeFord,Global,blocked,Blocked automated requests or needs a login.,https://www.tradeford.com/buy-offers/,2026-12-22
-GlobalTradePlaza,Global,blocked,Blocked automated requests or needs a login.,https://www.globaltradeplaza.com/buy-offers.html,2026-12-22
-TradeIndia,Global,blocked,requires JavaScript,https://www.tradeindia.com/TradeLeads/buy/,2026-12-22
-IndiaMART,Global,blocked,"rate-limited, 429",https://dir.indiamart.com/,2026-12-22
-Tridge,Global,blocked,login and paid tier,https://www.tridge.com/,2026-12-22
-WorldBid,Global,blocked,Blocked automated requests or needs a login.,https://www.worldbid.com/,2026-12-22
-Kompass,Global,blocked,company directory,https://www.kompass.com/,2026-12-22
-Merkandi,Europe,blocked,Blocked automated requests or needs a login.,https://merkandi.com/,2026-12-22
-Orderchamp,Europe,blocked,Blocked automated requests or needs a login.,https://www.orderchamp.com/,2026-12-22
-DirectIndustry,Europe,blocked,Blocked automated requests or needs a login.,https://www.directindustry.com/,2026-12-22
-AgriExpo,Europe,blocked,Blocked automated requests or needs a login.,https://www.agriexpo.online/,2026-12-22
-AgriMP,Europe,blocked,Blocked automated requests or needs a login.,https://www.agrimp.com/,2026-12-22
-Oferteo,Europe,blocked,"homepage opens, requests page blocked",https://www.oferteo.pl/zlecenia,2026-12-22
-Restposten,Europe,blocked,empty response,https://www.restposten.de/ankaufsgesuche,2026-12-22
-Sqetch,Europe,blocked,empty response,https://www.sqetch.co/,2026-12-22
-TradeFox,Europe,blocked,empty response,https://www.tradefox.co/,2026-12-22
-Wikifarmer,Europe,blocked,Blocked automated requests or needs a login.,https://www.wikifarmer.com/,2026-12-22
-Common Objective,Europe,blocked,Blocked automated requests or needs a login.,https://www.commonobjective.co/,2026-12-22
-Xometry,Europe,blocked,Blocked automated requests or needs a login.,https://xometry.eu/,2026-12-22
-Europages,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.europages.co.uk/,2026-12-22
-WLW Germany,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.wlw.de,2026-12-22
-WLW Austria,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.wlw.at,2026-12-22
-Wer-zu-wem,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.wer-zu-wem.de,2026-12-22
-Ankorstore,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.ankorstore.com/,2026-12-22
-Faire,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.faire.com/,2026-12-22
-Zentrada,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.zentrada.com/,2026-12-22
-Techpilot,Europe,no_public_requests,supplier account needed,https://www.techpilot.de/,2026-12-22
-Manufy,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.manufy.com/,2026-12-22
-Sewport,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.sewport.com/,2026-12-22
-Laserhub,Europe,no_public_requests,Opened but no public buyer requests found.,https://laserhub.com,2026-12-22
-FreshPlaza,Europe,no_public_requests,news,https://www.freshplaza.com,2026-12-22
-AgroChart,Europe,no_public_requests,market data,https://www.agrochart.com,2026-12-22
-Orderfox,Europe,no_public_requests,no longer an RFQ board,https://www.orderfox.com,2026-12-22
-SupplyFinder,Europe,no_public_requests,buy-leads page missing,https://www.supplyfinder.com,2026-12-22
-SelinaWamucii,Global,no_public_requests,Opened but no public buyer requests found.,https://www.selinawamucii.com/,2026-12-22
-BizVibe,Global,no_public_requests,Opened but no public buyer requests found.,https://www.bizvibe.com/,2026-12-22
-TradeHolding,Global,no_public_requests,Opened but no public buyer requests found.,https://www.tradeholding.com/,2026-12-22
-Fibre2Fashion,Global,no_public_requests,buying-leads page missing,https://www.fibre2fashion.com/,2026-12-22
-eWorldTrade,Global,no_public_requests,nearly empty page,https://www.eworldtrade.com/buy-leads/,2026-12-22
-TradeGet,Global,failed_to_load,Did not load in our test.,https://www.tradeget.com/,2026-12-22
-Made-in-India,Global,failed_to_load,Did not load in our test.,https://www.made-in-india.com/,2026-12-22
-IndianExporters,Global,failed_to_load,Did not load in our test.,https://www.indianexporters.com/,2026-12-22
-TradeBoss,Global,failed_to_load,Did not load in our test.,https://www.tradeboss.com/,2026-12-22
-Toboc,Global,failed_to_load,Did not load in our test.,https://www.toboc.com/,2026-12-22
-ECPlaza,Global,failed_to_load,Did not load in our test.,https://www.ecplaza.net/,2026-12-22
-Allegro,Europe,failed_to_load,Did not load in our test.,https://allegro.pl,2026-12-22
-B2B.eu,Europe,failed_to_load,Did not load in our test.,https://www.b2b.eu,2026-12-22
-CentralStock,Europe,failed_to_load,Did not load in our test.,https://www.centralstock.com,2026-12-22
-FoodyMarket,Europe,failed_to_load,Did not load in our test.,https://www.foodymarket.com,2026-12-22
+name,region,status,detail,url,last_checked,taking_info,terms_note
+ExportersIndia,Global,scraped,Active scraper; about 302 foreign leads in test. Roughly 95% of its requests come from buyers in India. Full buyer contacts need a paid plan.,https://www.exportersindia.com/buyers/,2026-12-23,yes,Requires prior written permission for commercial reuse/resale; full buyer contacts need a paid plan.
+Enterprise Europe Network,Europe,scraped,Active scraper; about 87 EU Business Request leads in test. Keep only Business Request profiles. The ?type=BR link did not filter; the Business Request listing is https://een.ec.europa.eu/partnering-opportunities?f%5B0%5D=p%3A4294.,https://een.ec.europa.eu/partnering-opportunities?type=BR,2026-12-23,yes,"Reusable under CC BY 4.0 with attribution, excluding third-party profile text."
+ExportBureau,Global,scraped,Active scraper; about 3 leads in test. robots.txt disallows crawling.,https://www.exportbureau.com/trade_leads.html,2026-12-23,yes,"No reuse terms page found, and robots.txt disallows crawling."
+B2BMap,Global,scraped_then_blocked,"Worked initially (41 leads cached in test), now returns HTTP 403.",https://b2bmap.com/buyleads,2026-12-23,no,Terms ban scrapers and commercial reproduction without written consent.
+Go4WorldBusiness,Global,blocked,Blocked automated requests or needs a login.,https://www.go4worldbusiness.com/,2026-12-23,no,"Terms at https://www.go4worldbusiness.com/terms prohibit commercial reuse and compiling a database, manually or automatically."
+TradeWheel,Global,blocked,Blocked automated requests or needs a login.,https://www.tradewheel.com/buyers/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+EC21,Global,blocked,Blocked automated requests or needs a login.,https://www.ec21.com/buying-leads/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+ExportHub,Global,blocked,Blocked automated requests or needs a login.,https://www.exporthub.com/buyers/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+TradeKey,Global,blocked,Blocked automated requests or needs a login.,https://www.tradekey.com/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+TradeFord,Global,blocked,Blocked automated requests or needs a login.,https://www.tradeford.com/buy-offers/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+GlobalTradePlaza,Global,blocked,Blocked automated requests or needs a login.,https://www.globaltradeplaza.com/buy-offers.html,2026-12-23,no,Not used: blocked automated requests or needs a login.
+TradeIndia,Global,blocked,requires JavaScript,https://www.tradeindia.com/TradeLeads/buy/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+IndiaMART,Global,blocked,"rate-limited, 429",https://dir.indiamart.com/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+Tridge,Global,blocked,login and paid tier,https://www.tridge.com/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+WorldBid,Global,blocked,Blocked automated requests or needs a login.,https://www.worldbid.com/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+Kompass,Global,blocked,company directory,https://www.kompass.com/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+Merkandi,Europe,blocked,Blocked automated requests or needs a login.,https://merkandi.com/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+Orderchamp,Europe,blocked,Blocked automated requests or needs a login.,https://www.orderchamp.com/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+DirectIndustry,Europe,blocked,Blocked automated requests or needs a login.,https://www.directindustry.com/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+AgriExpo,Europe,blocked,Blocked automated requests or needs a login.,https://www.agriexpo.online/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+AgriMP,Europe,blocked,Blocked automated requests or needs a login.,https://www.agrimp.com/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+Oferteo,Europe,blocked,"homepage opens, requests page blocked",https://www.oferteo.pl/zlecenia,2026-12-23,no,Not used: blocked automated requests or needs a login.
+Restposten,Europe,blocked,empty response,https://www.restposten.de/ankaufsgesuche,2026-12-23,no,Not used: blocked automated requests or needs a login.
+Sqetch,Europe,blocked,empty response,https://www.sqetch.co/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+TradeFox,Europe,blocked,empty response,https://www.tradefox.co/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+Wikifarmer,Europe,blocked,Blocked automated requests or needs a login.,https://www.wikifarmer.com/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+Common Objective,Europe,blocked,Blocked automated requests or needs a login.,https://www.commonobjective.co/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+Xometry,Europe,blocked,Blocked automated requests or needs a login.,https://xometry.eu/,2026-12-23,no,Not used: blocked automated requests or needs a login.
+Europages,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.europages.co.uk/,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+WLW Germany,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.wlw.de,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+WLW Austria,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.wlw.at,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+Wer-zu-wem,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.wer-zu-wem.de,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+Ankorstore,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.ankorstore.com/,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+Faire,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.faire.com/,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+Zentrada,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.zentrada.com/,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+Techpilot,Europe,no_public_requests,supplier account needed,https://www.techpilot.de/,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+Manufy,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.manufy.com/,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+Sewport,Europe,no_public_requests,Opened but no public buyer requests found.,https://www.sewport.com/,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+Laserhub,Europe,no_public_requests,Opened but no public buyer requests found.,https://laserhub.com,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+FreshPlaza,Europe,no_public_requests,news,https://www.freshplaza.com,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+AgroChart,Europe,no_public_requests,market data,https://www.agrochart.com,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+Orderfox,Europe,no_public_requests,no longer an RFQ board,https://www.orderfox.com,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+SupplyFinder,Europe,no_public_requests,buy-leads page missing,https://www.supplyfinder.com,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+SelinaWamucii,Global,no_public_requests,Opened but no public buyer requests found.,https://www.selinawamucii.com/,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+BizVibe,Global,no_public_requests,Opened but no public buyer requests found.,https://www.bizvibe.com/,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+TradeHolding,Global,no_public_requests,Opened but no public buyer requests found.,https://www.tradeholding.com/,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+Fibre2Fashion,Global,no_public_requests,buying-leads page missing,https://www.fibre2fashion.com/,2026-12-23,no,Restricts automated collection/copying. Buying-leads page missing.
+eWorldTrade,Global,no_public_requests,nearly empty page,https://www.eworldtrade.com/buy-leads/,2026-12-23,no,"Not used: opened, but no public buyer requests found."
+TradeGet,Global,failed_to_load,Did not load in our test.,https://www.tradeget.com/,2026-12-23,no,Not used: did not load in testing.
+Made-in-India,Global,failed_to_load,Did not load in our test.,https://www.made-in-india.com/,2026-12-23,no,Not used: did not load in testing.
+IndianExporters,Global,failed_to_load,Did not load in our test.,https://www.indianexporters.com/,2026-12-23,no,Not used: did not load in testing.
+TradeBoss,Global,failed_to_load,Did not load in our test.,https://www.tradeboss.com/,2026-12-23,no,Not used: did not load in testing.
+Toboc,Global,failed_to_load,Did not load in our test.,https://www.toboc.com/,2026-12-23,no,Not used: did not load in testing.
+ECPlaza,Global,failed_to_load,Did not load in our test.,https://www.ecplaza.net/,2026-12-23,no,Not used: did not load in testing.
+Allegro,Europe,failed_to_load,Did not load in our test.,https://allegro.pl,2026-12-23,no,Not used: did not load in testing.
+B2B.eu,Europe,failed_to_load,Did not load in our test.,https://www.b2b.eu,2026-12-23,no,Not used: did not load in testing.
+CentralStock,Europe,failed_to_load,Did not load in our test.,https://www.centralstock.com,2026-12-23,no,Not used: did not load in testing.
+FoodyMarket,Europe,failed_to_load,Did not load in our test.,https://www.foodymarket.com,2026-12-23,no,Not used: did not load in testing.
+Abraa,Global,quick_open,Shows foreign buyer requests. Quick-open link only; not scraped because terms restrict automated collection or copying.,https://www.abraa.com/,2026-12-23,no,Terms prohibit or restrict automated collection or copying.
+Tafric,Global,quick_open,Shows foreign buyer requests. Quick-open link only; not scraped because terms restrict automated collection or copying.,https://tafric.com/,2026-12-23,no,Terms prohibit or restrict automated collection or copying.
+SupplierGo,Global,quick_open,Shows foreign buyer requests. Quick-open link only; not scraped because terms restrict automated collection or copying.,https://suppliergo.com/,2026-12-23,no,Terms prohibit or restrict automated collection or copying.
+FirmaPanel,Global,blocked,Cloudflare blocked.,https://firmapanel.com/,2026-12-23,no,Not used: Cloudflare blocked automated requests.
+Foreign-Trade,Global,blocked,HTTP 403.,https://www.foreign-trade.com/,2026-12-23,no,Not used: HTTP 403.
+Alibaba,Global,excluded,Excluded by user choice.,https://www.alibaba.com/,2026-12-23,no,Excluded by user choice; not used.
+AliExpress,Global,excluded,Excluded by user choice.,https://www.aliexpress.com/,2026-12-23,no,Excluded by user choice; not used.

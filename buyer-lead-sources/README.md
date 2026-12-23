@@ -2,35 +2,62 @@
 
 This folder records research into B2B websites that list buyer import requirements, for an India export brokerage.
 
-The machine-readable list is in `sources.csv`. Each row has the site name, region (Global or Europe), status, a short detail, the URL, and the last check date.
+The easy-to-find source list is in the root file [SOURCES.md](../SOURCES.md). The machine-readable list is in `sources.csv`. Each row has the site name, region (Global or Europe), status, a short detail, the URL, the last check date, `taking_info` (`yes` or `no`), and a `terms_note`.
 
 ## Summary counts
 
-58 sites were checked.
+65 sites were checked on 23 Dec 2026.
 
-| Group | Count |
-| --- | --- |
-| A. Listings scraped | 4 |
-| B. Blocked automated requests or needs login | 24 |
-| C. Opened, but no public buyer requests found | 20 |
-| D. Did not load in our test | 10 |
+| Group | Count | Taking information? |
+| --- | --- | --- |
+| Active scrapers | 3 | yes |
+| Previously scraped, now blocked | 1 | no |
+| Excluded by rule | 2 | no |
+| Quick-open links only (terms restrict automated collection) | 3 | no |
+| Blocked automated requests or needs login | 26 | no |
+| Opened, but no public buyer requests found | 20 | no |
+| Did not load in testing | 10 | no |
 
-B2BMap is counted in group A. Its CSV status is `scraped_then_blocked`.
+## Websites we ARE taking information from (3 active)
 
-## A. Listings scraped (4)
+Status: `scraped`. `taking_info`: `yes`.
 
-Status: `scraped`, except B2BMap (`scraped_then_blocked`).
+- **ExportersIndia** (Global) — https://www.exportersindia.com/buyers/ — Active scraper; about 302 foreign leads in test. Roughly 95% of its requests come from buyers in India. Full buyer contacts need a paid plan.
+- **Enterprise Europe Network** (Europe) — https://een.ec.europa.eu/partnering-opportunities?type=BR — Active scraper; about 87 EU Business Request leads in test. Keep only Business Request profiles. The `?type=BR` link did not filter; the Business Request listing is https://een.ec.europa.eu/partnering-opportunities?f%5B0%5D=p%3A4294.
+- **ExportBureau** (Global) — https://www.exportbureau.com/trade_leads.html — Active scraper; about 3 leads in test.
 
-- **ExportersIndia** (Global) — https://www.exportersindia.com/buyers/ — working, best source; gave all 15 leads on 22 Dec. Roughly 95% of its requests come from buyers in India. Full buyer contacts need a paid plan.
-- **Enterprise Europe Network** (Europe) — https://een.ec.europa.eu/partnering-opportunities?f%5B0%5D=p%3A4294 — working; 398 open Business Requests on 22 Dec. The earlier ?type=BR link did not filter. Used by `scrape.py`.
-- **ExportBureau** (Global) — https://www.exportbureau.com/trade_leads.html — worked in the portal's test, but robots.txt disallows crawlers other than named search engines. Not used.
-- **B2BMap** (Global) — https://b2bmap.com/buyleads — worked at first, blocked (403) on 22 Dec.
+## Websites we are NOT taking information from
 
-## B. Blocked automated requests or needs login (24)
+`taking_info`: `no`.
+
+### Previously scraped, now blocked (1)
+
+Status: `scraped_then_blocked`.
+
+- **B2BMap** (Global) — https://b2bmap.com/buyleads — worked initially (41 leads cached in test), now returns HTTP 403.
+
+### Excluded by rule (2)
+
+Status: `excluded`.
+
+- **Alibaba** (Global) — https://www.alibaba.com/ — excluded by user choice.
+- **AliExpress** (Global) — https://www.aliexpress.com/ — excluded by user choice.
+
+Government/institutional tenders are excluded (only private companies/people wanting to import). Buyers in India, China, Hong Kong, and Macau are excluded.
+
+### Quick-open links only — not scraped due to terms restricting automated collection (3)
+
+Status: `quick_open`. All three show foreign buyer requests, but their terms prohibit/restrict automated collection or copying.
+
+- **Abraa** (Global) — https://www.abraa.com/
+- **Tafric** (Global) — https://tafric.com/
+- **SupplierGo** (Global) — https://suppliergo.com/
+
+### Blocked automated requests or needs login (26)
 
 Status: `blocked`. A site marked blocked refused automated requests or needs a login; it may still open in a normal browser.
 
-### Global (12)
+#### Global (14)
 
 - **Go4WorldBusiness** — https://www.go4worldbusiness.com/
 - **TradeWheel** — https://www.tradewheel.com/buyers/
@@ -44,8 +71,10 @@ Status: `blocked`. A site marked blocked refused automated requests or needs a l
 - **Tridge** — https://www.tridge.com/ — login and paid tier
 - **WorldBid** — https://www.worldbid.com/
 - **Kompass** — https://www.kompass.com/ — company directory
+- **FirmaPanel** — https://firmapanel.com/ — Cloudflare blocked
+- **Foreign-Trade** — https://www.foreign-trade.com/ — HTTP 403
 
-### Europe (12)
+#### Europe (12)
 
 - **Merkandi** — https://merkandi.com/
 - **Orderchamp** — https://www.orderchamp.com/
@@ -60,11 +89,11 @@ Status: `blocked`. A site marked blocked refused automated requests or needs a l
 - **Common Objective** — https://www.commonobjective.co/
 - **Xometry** — https://xometry.eu/
 
-## C. Opened, but no public buyer requests found (20)
+### Opened, but no public buyer requests found (20)
 
 Status: `no_public_requests`.
 
-### Europe (15)
+#### Europe (15)
 
 - **Europages** — https://www.europages.co.uk/
 - **WLW Germany** — https://www.wlw.de
@@ -82,7 +111,7 @@ Status: `no_public_requests`.
 - **Orderfox** — https://www.orderfox.com — no longer an RFQ board
 - **SupplyFinder** — https://www.supplyfinder.com — buy-leads page missing
 
-### Global (5)
+#### Global (5)
 
 - **SelinaWamucii** — https://www.selinawamucii.com/
 - **BizVibe** — https://www.bizvibe.com/
@@ -90,11 +119,11 @@ Status: `no_public_requests`.
 - **Fibre2Fashion** — https://www.fibre2fashion.com/ — buying-leads page missing
 - **eWorldTrade** — https://www.eworldtrade.com/buy-leads/ — nearly empty page
 
-## D. Did not load in our test (10)
+### Did not load in testing (10)
 
 Status: `failed_to_load`.
 
-### Global (6)
+#### Global (6)
 
 - **TradeGet** — https://www.tradeget.com/
 - **Made-in-India** — https://www.made-in-india.com/
@@ -103,7 +132,7 @@ Status: `failed_to_load`.
 - **Toboc** — https://www.toboc.com/
 - **ECPlaza** — https://www.ecplaza.net/
 
-### Europe (4)
+#### Europe (4)
 
 - **Allegro** — https://allegro.pl
 - **B2B.eu** — https://www.b2b.eu
@@ -112,21 +141,22 @@ Status: `failed_to_load`.
 
 ## How the test was done
 
-The test used automated page requests on 20 Dec 2026, plus a routine run on 22 Dec 2026.
+The test used automated page requests on 20 Dec 2026, plus routine runs on 22 Dec 2026 and 23 Dec 2026.
 
 A site marked blocked refused automated requests or needs a login; it may still open in a normal browser.
 
 Alibaba and AliExpress, government tenders, and buyers in India, China, Hong Kong and Macau are excluded by choice.
 
-## Terms caveat
+## Terms summary
 
-Being able to scrape a site does not mean its listings can be resold.
+Being able to scrape a site does not mean its listings can be resold. This is a reading of the public pages, not legal advice.
 
-Go4WorldBusiness's terms (https://www.go4worldbusiness.com/terms) prohibit commercial reuse and compiling a database, manually or automatically.
+Reviewed terms for the active sources and other noted sites:
 
-Group A, checked on 22 Dec 2026 (a reading of the public pages, not legal advice):
-
-- **Enterprise Europe Network**: the legal notice allows reuse with attribution (CC BY 4.0), except where a notice says otherwise. Used.
-- **ExportersIndia**: the terms do not mention scraping, but bar copying or commercially exploiting the company's content without written permission. Most buyers are also in India, which is excluded. Not used.
-- **ExportBureau**: robots.txt disallows all crawlers except a few named search engines. Not used.
-- **B2BMap**: still refuses automated requests (403). Not used.
+- **ExportersIndia**: requires prior written permission for commercial reuse/resale; full buyer contacts need a paid plan.
+- **Enterprise Europe Network**: reusable under CC BY 4.0 with attribution, excluding third-party profile text.
+- **ExportBureau**: no reuse terms page found, and `robots.txt` disallows crawling.
+- **B2BMap**: terms ban scrapers and commercial reproduction without written consent. The site now returns HTTP 403.
+- **Abraa**, **Tafric**, and **SupplierGo**: terms prohibit or restrict automated collection or copying, so these are quick-open links only.
+- **Go4WorldBusiness**: terms (https://www.go4worldbusiness.com/terms) prohibit commercial reuse and compiling a database, manually or automatically.
+- **Fibre2Fashion**: restricts automated collection/copying. The buying-leads page was also missing.
