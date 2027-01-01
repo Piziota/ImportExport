@@ -189,10 +189,49 @@ function resetFilters() {
   for (const k in facetUi) facetUi[k].find.value = '';
 }
 
+const FEEDS = {
+  'European Union (TED)': ['Tenders', 'EU public tenders for goods, in Europe', 'https://ted.europa.eu/'],
+  'World Bank': ['Tenders', 'World Bank-funded tenders worldwide', 'https://projects.worldbank.org/en/projects-operations/procurement'],
+  'Enterprise Europe Network': ['Import requests', 'Companies looking for suppliers', 'https://een.ec.europa.eu/partnering-opportunities'],
+};
+function openSources() {
+  document.title = $('heading').textContent = 'Where the data comes from';
+  $('intro').textContent = 'Which websites give this site its tenders and import requests, and why the others are not used.';
+  $('feeds').replaceChildren(...Object.values(SECTIONS).flatMap(s => s.feeds.map(f => {
+    const [kind, about, url] = FEEDS[f.source], card = el('div', '', 'feed');
+    // The refresh runs daily, so two days without one means the source has stopped.
+    const stale = !f.updated || Date.now() - Date.parse(f.updated) > 2 * 864e5;
+    card.append(el('h3', f.source), el('p', about),
+      el('p', num(f.count), 'big'), el('p', 'open ' + kind.toLowerCase()),
+      el('p', !f.updated ? 'Could not be loaded' : stale ? 'Not updating' : 'Working', 'state' + (stale ? ' stale' : '')),
+      el('p', f.updated ? 'Last new data: ' + showDate(f.updated.slice(0, 10)) : 'Please reload the page'),
+      link('Visit website', url));
+    return card;
+  })));
+  if ($('unused').children.length) return;
+  fetch('sources.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(({ checked, groups }) => {
+    $('unused-title').textContent = `Not giving data (${groups.reduce((n, g) => n + g.sites.length, 0)})`;
+    $('unused-note').textContent = `Websites we looked at but do not take data from. List updated ${showDate(checked)}.`;
+    $('unused').replaceChildren(...groups.map(g => {
+      const row = el('div', '', 'reason'), head = el('div'), h = el('h3', g.title + ' '), ul = el('ul');
+      h.append(el('span', g.sites.length));
+      head.append(h, el('p', g.about));
+      ul.append(...g.sites.map(s => { const li = el('li'); li.append(link(s.name, s.url)); if (s.note) li.append(el('span', s.note)); return li; }));
+      row.append(head, ul);
+      return row;
+    }));
+  }).catch(() => { $('unused-title').textContent = 'Could not load the list of other websites. Please reload the page.'; });
+}
+
 function openSection() {
-  const name = location.hash === '#requests' ? 'requests' : 'tenders';
-  S = SECTIONS[name];
+  const name = ['#requests', '#sources'].includes(location.hash) ? location.hash.slice(1) : 'tenders';
   for (const a of document.querySelectorAll('nav a')) a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  const sources = name === 'sources';
+  $('browse').hidden = $('searchform').hidden = sources;
+  $('sources-view').hidden = !sources;
+  showFilters(false);
+  if (sources) return openSources();
+  S = SECTIONS[name];
   document.title = S.heading;
   $('heading').textContent = S.heading;
   $('intro').textContent = S.failed.length ? `Could not load ${S.failed.join(' and ')}. Please reload the page.` : S.intro;
@@ -212,7 +251,6 @@ function openSection() {
   $('sort').replaceChildren(...S.sorts.map(([, , text], i) => new Option(text, i)));
   buildFacets();
   resetFilters();
-  showFilters(false);
   update();
 }
 function showFilters(open) {
@@ -260,8 +298,8 @@ async function load(name) {
       const r = await fetch(file);
       if (!r.ok) throw new Error(r.status);
       const data = await r.json();
-      return { updated: data.updated, rows: data[s.list].map(row => ({ ...row, source })) };
-    } catch { return { failed: source, rows: [] }; }
+      return { source, updated: data.updated, rows: data[s.list].map(row => ({ ...row, source })) };
+    } catch { return { source, failed: source, rows: [] }; }
   }));
   s.rows = parts.flatMap(p => p.rows).filter(r => s.closes(r) >= day(0));
   if (name === 'requests') { // the same request is sometimes posted several times
@@ -274,6 +312,7 @@ async function load(name) {
   }
   s.updated = parts.map(p => p.updated).filter(Boolean).sort()[0]; // the oldest, so stale data shows
   s.failed = parts.map(p => p.failed).filter(Boolean);
+  s.feeds = parts.map(p => ({ source: p.source, updated: p.updated, count: s.rows.filter(r => r.source === p.source).length }));
   $('n-' + name).textContent = num(s.rows.length);
 }
 Promise.all(Object.keys(SECTIONS).map(load)).then(() => { openSection(); window.addEventListener('hashchange', openSection); });

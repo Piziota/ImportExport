@@ -1,0 +1,362 @@
+{
+ "checked": "2027-01-01",
+ "groups": [
+  {
+   "title": "Their rules do not allow it",
+   "about": "These sites show requests or tenders, but their terms or crawler rules restrict copying them.",
+   "sites": [
+    {
+     "name": "Abraa",
+     "url": "https://www.abraa.com/",
+     "note": "Terms restrict automated collection"
+    },
+    {
+     "name": "B2BMap",
+     "url": "https://b2bmap.com/buyleads",
+     "note": "Terms ban scrapers, and it blocks access"
+    },
+    {
+     "name": "CPPP (India)",
+     "url": "https://eprocure.gov.in/cppp/",
+     "note": "Needs a CAPTCHA, and republishing needs each department’s permission"
+    },
+    {
+     "name": "ExportBureau",
+     "url": "https://www.exportbureau.com/trade_leads.html",
+     "note": "Its crawler rules only allow named search engines"
+    },
+    {
+     "name": "ExportersIndia",
+     "url": "https://www.exportersindia.com/buyers/",
+     "note": "Commercial use of its content needs written permission"
+    },
+    {
+     "name": "Go4WorldBusiness",
+     "url": "https://www.go4worldbusiness.com/",
+     "note": "Terms ban commercial reuse and building a database"
+    },
+    {
+     "name": "SupplierGo",
+     "url": "https://suppliergo.com/",
+     "note": "Terms restrict automated collection"
+    },
+    {
+     "name": "Tafric",
+     "url": "https://tafric.com/",
+     "note": "Terms restrict automated collection"
+    },
+    {
+     "name": "TradeWheel",
+     "url": "https://www.tradewheel.com/buyers/",
+     "note": "Policy bans scraping buyer data"
+    }
+   ]
+  },
+  {
+   "title": "Blocked, or needs a login",
+   "about": "These sites refused automated access or need an account. They may still open in your browser.",
+   "sites": [
+    {
+     "name": "AgriExpo",
+     "url": "https://www.agriexpo.online/"
+    },
+    {
+     "name": "AgriMP",
+     "url": "https://www.agrimp.com/"
+    },
+    {
+     "name": "Common Objective",
+     "url": "https://www.commonobjective.co/"
+    },
+    {
+     "name": "DirectIndustry",
+     "url": "https://www.directindustry.com/"
+    },
+    {
+     "name": "EC21",
+     "url": "https://www.ec21.com/buying-leads/"
+    },
+    {
+     "name": "ExportHub",
+     "url": "https://www.exporthub.com/buyers/"
+    },
+    {
+     "name": "FirmaPanel",
+     "url": "https://firmapanel.com/",
+     "note": "Blocked by its security service"
+    },
+    {
+     "name": "Foreign-Trade",
+     "url": "https://www.foreign-trade.com/",
+     "note": "Refused access"
+    },
+    {
+     "name": "GlobalTradePlaza",
+     "url": "https://www.globaltradeplaza.com/buy-offers.html"
+    },
+    {
+     "name": "IndiaMART",
+     "url": "https://dir.indiamart.com/",
+     "note": "Limits automated requests"
+    },
+    {
+     "name": "Kompass",
+     "url": "https://www.kompass.com/",
+     "note": "Company directory"
+    },
+    {
+     "name": "Merkandi",
+     "url": "https://merkandi.com/"
+    },
+    {
+     "name": "Oferteo",
+     "url": "https://www.oferteo.pl/zlecenia",
+     "note": "Homepage opens, requests page blocked"
+    },
+    {
+     "name": "Orderchamp",
+     "url": "https://www.orderchamp.com/"
+    },
+    {
+     "name": "Restposten",
+     "url": "https://www.restposten.de/ankaufsgesuche",
+     "note": "Empty response"
+    },
+    {
+     "name": "Sqetch",
+     "url": "https://www.sqetch.co/",
+     "note": "Empty response"
+    },
+    {
+     "name": "TradeFord",
+     "url": "https://www.tradeford.com/buy-offers/"
+    },
+    {
+     "name": "TradeFox",
+     "url": "https://www.tradefox.co/",
+     "note": "Empty response"
+    },
+    {
+     "name": "TradeIndia",
+     "url": "https://www.tradeindia.com/TradeLeads/buy/",
+     "note": "Needs a full browser"
+    },
+    {
+     "name": "TradeKey",
+     "url": "https://www.tradekey.com/"
+    },
+    {
+     "name": "Tridge",
+     "url": "https://www.tridge.com/",
+     "note": "Login and paid tier"
+    },
+    {
+     "name": "Wikifarmer",
+     "url": "https://www.wikifarmer.com/"
+    },
+    {
+     "name": "WorldBid",
+     "url": "https://www.worldbid.com/"
+    },
+    {
+     "name": "Xometry",
+     "url": "https://xometry.eu/"
+    }
+   ]
+  },
+  {
+   "title": "Did not load",
+   "about": "These sites did not open when tested. Some may only have been down that day.",
+   "sites": [
+    {
+     "name": "Allegro",
+     "url": "https://allegro.pl"
+    },
+    {
+     "name": "B2B.eu",
+     "url": "https://www.b2b.eu"
+    },
+    {
+     "name": "CentralStock",
+     "url": "https://www.centralstock.com"
+    },
+    {
+     "name": "ECPlaza",
+     "url": "https://www.ecplaza.net/"
+    },
+    {
+     "name": "FoodyMarket",
+     "url": "https://www.foodymarket.com"
+    },
+    {
+     "name": "IndianExporters",
+     "url": "https://www.indianexporters.com/"
+    },
+    {
+     "name": "Made-in-India",
+     "url": "https://www.made-in-india.com/"
+    },
+    {
+     "name": "Toboc",
+     "url": "https://www.toboc.com/"
+    },
+    {
+     "name": "TradeBoss",
+     "url": "https://www.tradeboss.com/"
+    },
+    {
+     "name": "TradeGet",
+     "url": "https://www.tradeget.com/"
+    }
+   ]
+  },
+  {
+   "title": "Not confirmed yet",
+   "about": "Official tender portals we have not been able to read or check fully.",
+   "sites": [
+    {
+     "name": "Defence eProcurement (India)",
+     "url": "https://defproc.gov.in/",
+     "note": "Not checked"
+    },
+    {
+     "name": "eTenders (India)",
+     "url": "https://etenders.gov.in/",
+     "note": "Could not open its tender list"
+    },
+    {
+     "name": "Find a Tender (UK)",
+     "url": "https://www.find-tender.service.gov.uk/",
+     "note": "Not checked"
+    },
+    {
+     "name": "GeM (India)",
+     "url": "https://bidplus.gem.gov.in/all-bids",
+     "note": "Refused our connection"
+    },
+    {
+     "name": "Indian Railways (IREPS)",
+     "url": "https://www.ireps.gov.in/",
+     "note": "Not checked"
+    },
+    {
+     "name": "SAM.gov (US)",
+     "url": "https://sam.gov/",
+     "note": "Not checked"
+    },
+    {
+     "name": "UNGM (United Nations)",
+     "url": "https://www.ungm.org/Public/Notice",
+     "note": "Not checked"
+    }
+   ]
+  },
+  {
+   "title": "No public requests found",
+   "about": "These sites opened, but had no buyer requests anyone can see.",
+   "sites": [
+    {
+     "name": "AgroChart",
+     "url": "https://www.agrochart.com",
+     "note": "Market data only"
+    },
+    {
+     "name": "Ankorstore",
+     "url": "https://www.ankorstore.com/"
+    },
+    {
+     "name": "BizVibe",
+     "url": "https://www.bizvibe.com/"
+    },
+    {
+     "name": "Europages",
+     "url": "https://www.europages.co.uk/"
+    },
+    {
+     "name": "eWorldTrade",
+     "url": "https://www.eworldtrade.com/buy-leads/",
+     "note": "Nearly empty page"
+    },
+    {
+     "name": "Faire",
+     "url": "https://www.faire.com/"
+    },
+    {
+     "name": "Fibre2Fashion",
+     "url": "https://www.fibre2fashion.com/",
+     "note": "Buying-leads page missing"
+    },
+    {
+     "name": "FreshPlaza",
+     "url": "https://www.freshplaza.com",
+     "note": "News site"
+    },
+    {
+     "name": "Laserhub",
+     "url": "https://laserhub.com"
+    },
+    {
+     "name": "Manufy",
+     "url": "https://www.manufy.com/"
+    },
+    {
+     "name": "Orderfox",
+     "url": "https://www.orderfox.com",
+     "note": "No longer an RFQ board"
+    },
+    {
+     "name": "SelinaWamucii",
+     "url": "https://www.selinawamucii.com/"
+    },
+    {
+     "name": "Sewport",
+     "url": "https://www.sewport.com/"
+    },
+    {
+     "name": "SupplyFinder",
+     "url": "https://www.supplyfinder.com",
+     "note": "Buy-leads page missing"
+    },
+    {
+     "name": "Techpilot",
+     "url": "https://www.techpilot.de/",
+     "note": "Supplier account needed"
+    },
+    {
+     "name": "TradeHolding",
+     "url": "https://www.tradeholding.com/"
+    },
+    {
+     "name": "Wer-zu-wem",
+     "url": "https://www.wer-zu-wem.de"
+    },
+    {
+     "name": "WLW Austria",
+     "url": "https://www.wlw.at"
+    },
+    {
+     "name": "WLW Germany",
+     "url": "https://www.wlw.de"
+    },
+    {
+     "name": "Zentrada",
+     "url": "https://www.zentrada.com/"
+    }
+   ]
+  },
+  {
+   "title": "Left out by choice",
+   "about": "We decided not to include these.",
+   "sites": [
+    {
+     "name": "Alibaba",
+     "url": "https://www.alibaba.com/"
+    },
+    {
+     "name": "AliExpress",
+     "url": "https://www.aliexpress.com/"
+    }
+   ]
+  }
+ ]
+}

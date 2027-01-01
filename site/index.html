@@ -15,6 +15,7 @@
       <nav aria-label="Sections">
         <a href="#tenders">Tenders <span id="n-tenders"></span></a>
         <a href="#requests">Import requests <span id="n-requests"></span></a>
+        <a href="#sources">Sources</a>
       </nav>
     </div>
     <h1 id="heading">Loading…</h1>
@@ -27,7 +28,7 @@
   </div>
 </div>
 
-<div class="wrap layout">
+<div class="wrap layout" id="browse">
   <aside id="filters" aria-label="Filters">
     <div class="asidehead"><h2>Filters</h2><button type="button" class="text" id="reset">Clear all</button><button type="button" class="close" id="closefilters" aria-label="Close filters">×</button></div>
     <fieldset id="dates"><legend id="datelegend"></legend><div class="pills" id="days"></div></fieldset>
@@ -63,6 +64,19 @@
     <footer><p id="updated"></p><p id="source"></p></footer>
   </main>
 </div>
+
+<main class="wrap sources" id="sources-view" hidden>
+  <section>
+    <h2>Websites we take data from</h2>
+    <p class="lead">Checked every day. If one stops updating, its last data stays here until it works again.</p>
+    <div class="feeds" id="feeds"></div>
+  </section>
+  <section>
+    <h2 id="unused-title"></h2>
+    <p class="lead" id="unused-note"></p>
+    <div id="unused"></div>
+  </section>
+</main>
 
 <dialog id="detail" aria-labelledby="d-title">
   <div class="dhead"><span id="d-tag"></span><button type="button" class="close" id="closedetail" aria-label="Close">×</button></div>
