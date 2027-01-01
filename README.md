@@ -26,8 +26,31 @@ The font in `site/fonts/` is Commissioner, under the SIL Open Font License.
 
 The Sources section shows the three live feeds with their last update, and lists unused websites from `site/sources.json`, which is edited by hand.
 
+## Export check
+
+`#check` takes a product description and a destination. It suggests 6-digit customs codes, ticks the product types they imply, and then shows the rules, papers and matching listings. The code is in `site/check.js`.
+
+Codes come from `site/hs.json`: the US Harmonized Tariff Schedule at 6-digit level (US government work, public domain), checked against the UK Trade Tariff on 1 Jan 2027. Without AI, the page matches words against that list, with everyday names mapped in `SAY`. On 40 products it had not been tuned on, the right heading was in the top three for 32. Headings change with each new HS edition (next: 2028).
+
+### AI helper (built, switched off)
+
+`site/api/check.py` is a Vercel function that asks Claude for codes, product types and questions. It never writes rules, and codes not in `hs.json` are dropped. It has only been tested with stand-in answers, never with the live API. Before switching it on:
+
+1. Create an Anthropic API account with prepaid credit and auto-reload off. That credit is the spending limit.
+2. Save the key in Vercel as `ANTHROPIC_API_KEY`. Never put it in the repository.
+3. Add a Vercel firewall rate limit per visitor for `/api/check`.
+4. Try about 40 products with known customs rulings, and record how often the right code is in the top three.
+5. Set `AI_CHECK_ENABLED=1` and redeploy. Remove it to switch the helper off.
+
 ## Papers checklist
 
-Opening a tender or import request shows the papers an Indian manufacturer may need. The rules are in `site/compliance.json`, edited by hand. Each rule has an official link, the date it was checked, and a `when` block that decides where it shows: destination (`EU` or `EEA`), product code prefixes (`cpv`, `notCpv`), import request `categories`, source (`feed`), or proof named in the notice (`proof`).
+Opening a tender or import request, or using the Export check, shows the papers an Indian manufacturer may need. The rules are in `site/compliance.json`, edited by hand. Each rule has an official link, the date it was checked, and a `when` block that decides where it shows: destination (`where`: `EU`, `EEA`, `UK`, `US`, `UAE`, `SA` or `GULF`), product `types` and `hs` prefixes for the Export check, tender codes (`cpv`, `notCpv`), import request `categories`, source (`feed`), or proof named in the notice (`proof`).
 
-Product rules cover the EU only, for medical, food, textile, machinery, electrical and toy products. Anything that could not be confirmed on an official source is left out. Check every rule again every few months, and update its `checked` date. Dates to watch: EU machinery rules change on 20 January 2027, and India loses more EU duty preferences on 1 July 2027.
+Anything that could not be confirmed on an official source is left out, and the page says what is not covered. Known gaps on 1 Jan 2027:
+
+- UAE: medical devices, textiles, machinery, and the national product certificate (ECAS). The ministry and law websites refused automated reading.
+- Saudi Arabia: everything except medical devices, toys and electrical goods. Other Gulf countries: everything except toys and electrical goods.
+- UK: chemical limits in textiles, leather and children's products. legislation.gov.uk was down for maintenance.
+- US: leather and shoes, and seafood or dairy rules beyond the general FDA ones.
+
+Check every rule again every few months, and update its `checked` date. Dates to watch: EU machinery rules change on 20 January 2027, India loses more EU duty preferences on 1 July 2027, and UK pesticide rules follow the EU from 1 March 2028.

@@ -117,6 +117,7 @@ function dueBadge(row) {
   return due;
 }
 function drawResult(row) {
+  S = SECTIONS[row.section];
   const li = el('li', '', 'result'), main = el('div'), h = el('h3'), meta = el('p', '', 'meta');
   const [title, sub] = S.split(row);
   h.append(button(title, '', () => openDetail(row)));
@@ -132,7 +133,12 @@ function drawResult(row) {
 }
 const EU = new Set('Austria,Belgium,Bulgaria,Croatia,Cyprus,Czechia,Denmark,Estonia,Finland,France,Germany,Greece,Hungary,Ireland,Italy,Latvia,Lithuania,Luxembourg,Malta,Netherlands,Poland,Portugal,Romania,Slovakia,Slovenia,Spain,Sweden'.split(','));
 const EEA = new Set([...EU, 'Norway', 'Iceland', 'Liechtenstein']);
-const RULE_GROUPS = [['bid', 'Bid papers'], ['product', 'Product certificates'], ['export', 'Export papers from India']];
+const AREAS = {
+  EU, EEA, UK: new Set(['United Kingdom']), US: new Set(['United States']),
+  UAE: new Set(['United Arab Emirates']), SA: new Set(['Saudi Arabia']),
+  GULF: new Set(['United Arab Emirates', 'Saudi Arabia', 'Kuwait', 'Qatar', 'Bahrain', 'Oman']),
+};
+const RULE_GROUPS = [['bid', 'Bid papers'], ['product', 'Product certificates'], ['export', 'Export and customs papers']];
 let rules;
 const loadRules = () => rules ??= fetch('compliance.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => d.rules).catch(e => { rules = null; throw e; });
 
@@ -146,11 +152,14 @@ function applies({ when: w }, row) {
   const inArea = area => values(row, 'country').some(c => area.has(c));
   const starts = list => list.some(code => row.cpv?.startsWith(code));
   return (!w.feed || w.feed === row.source)
-    && (!w.where || inArea(w.where === 'EU' ? EU : EEA))
+    && (!w.where || inArea(AREAS[w.where]))
     && (!w.goods || shipsGoods(row))
     && (!w.category || w.category.includes(row.category))
     && (!w.proof || w.proof.some(code => row.proof?.includes(code)))
-    && (!w.cpv || (row.cpv ? starts(w.cpv) && !(w.notCpv && starts(w.notCpv)) : Boolean(row.categories?.some(c => w.categories.includes(c)))));
+    && (!w.hs || !row.code || w.hs.some(p => row.code.startsWith(p)))
+    && (!w.types || (row.types ? row.types.some(t => w.types.includes(t)) // from the Export check page
+      : row.cpv ? Boolean(w.cpv) && starts(w.cpv) && !(w.notCpv && starts(w.notCpv))
+        : Boolean(row.categories?.some(c => w.categories.includes(c)))));
 }
 
 const YES_NO = { yes: 'Yes', no: 'No', some: 'For some lots' };
@@ -175,8 +184,20 @@ function bidderFacts(row) {
   return box;
 }
 
+const the = country => (country.startsWith('United') ? 'the ' : '') + country;
+// Says plainly which part of the product we have no checked rule for.
+function productGap(row, list) {
+  const where = values(row, 'country'), ask = ' Ask the buyer which certificates they need.';
+  if (!where.some(c => Object.values(AREAS).some(a => a.has(c)))) return 'We have no checked product rules for this country yet.' + ask;
+  const uncovered = (row.types || []).filter(t => !list.some(r => r.when.types.includes(t)) && !(t === 'children' && row.types.includes('toy'))).map(t => TYPES.find(x => x.id === t).name);
+  if (uncovered.length) return `Not covered yet for ${the(where[0])}: ${uncovered.join('; ')}.${ask}`;
+  if (!list.length) return 'We do not have checked rules for this type of product yet.' + ask;
+  if (where.includes('United Kingdom')) return 'These rules are for England, Scotland and Wales. Northern Ireland differs.';
+  return '';
+}
+
 const LEVELS = { usually: 'Usually needed', depends: 'Depends on product', notice: 'Asked for in this notice' };
-function drawChecklist(box, row, all) {
+function drawChecklist(box, row, all, title = 'Papers you may need') {
   const mine = all.filter(r => applies(r, row)), count = el('p', '', 'ready'), bar = el('progress');
   const progress = () => {
     const ready = mine.filter(r => have.has(r.id)).length;
@@ -184,21 +205,17 @@ function drawChecklist(box, row, all) {
     bar.value = ready; bar.max = mine.length;
     clear.hidden = !have.size;
   };
-  const clear = button('Clear my ticks', 'text', () => { have.clear(); saveTicks(); drawChecklist(box, row, all); });
+  const clear = button('Clear my ticks', 'text', () => { have.clear(); saveTicks(); drawChecklist(box, row, all, title); });
   bar.setAttribute('aria-label', 'Papers ready');
-  box.replaceChildren(el('h3', 'Papers you may need'));
+  box.replaceChildren(el('h3', title));
   if (!mine.length) return box.append(el('p', 'This is not a supply of goods, so there is no export checklist. The official notice lists what bidders must send.'));
   box.append(count, bar);
-  for (const [group, title] of RULE_GROUPS) {
+  for (const [group, name] of RULE_GROUPS) {
     const list = mine.filter(r => r.group === group);
-    const missing = group === 'product' && !list.length && shipsGoods(row);
-    if (!list.length && !missing) continue;
-    box.append(el('h4', title));
-    if (missing) {
-      const where = values(row, 'country');
-      box.append(el('p', where.some(c => EEA.has(c)) ? 'We do not have checked rules for this type of product yet. Ask the buyer which certificates they need.'
-        : 'We only have checked product rules for the EU so far. Ask the buyer which certificates they need.', 'gap'));
-    }
+    const gap = group === 'product' && shipsGoods(row) ? productGap(row, list) : '';
+    if (!list.length && !gap) continue;
+    box.append(el('h4', name));
+    if (gap) box.append(el('p', gap, 'gap'));
     if (group === 'bid' && row.proof?.some(code => !list.some(r => r.when.proof?.includes(code)))) box.append(el('p', 'This notice also asks for proof that is not in this list. Read it in full.', 'gap'));
     const ul = el('ul', '', 'papers');
     ul.append(...list.map(r => {
@@ -227,6 +244,7 @@ function checklist(row) {
 }
 
 function openDetail(row) {
+  S = SECTIONS[row.section];
   const [title, sub] = S.split(row), h = el('h2', title), dl = el('dl');
   h.id = 'd-title';
   for (const [k, v] of S.facts(row)) {
@@ -236,7 +254,7 @@ function openDetail(row) {
     dl.append(div);
   }
   $('d-tag').textContent = values(row, 'country').slice(0, 2).join(', ');
-  $('d-body').replaceChildren(h, dueBadge(row), ...(sub ? [el('p', sub)] : []), dl, ...(row.source === 'Enterprise Europe Network' ? [] : [bidderFacts(row)]), checklist(row));
+  $('d-body').replaceChildren(h, dueBadge(row), ...(sub ? [el('p', sub)] : []), dl, ...(row.source === 'Enterprise Europe Network' ? [] : [bidderFacts(row)]), ...(shipsGoods(row) ? [button('Check my product for this buyer', 'ghost checkthis', () => checkFor(row))] : []), checklist(row));
   $('d-link').textContent = S.action;
   $('d-link').href = row.url;
   $('detail').showModal();
@@ -320,13 +338,15 @@ function openSources() {
 }
 
 function openSection() {
-  const name = ['#requests', '#sources'].includes(location.hash) ? location.hash.slice(1) : 'tenders';
+  const name = ['#requests', '#check', '#sources'].includes(location.hash) ? location.hash.slice(1) : 'tenders';
   for (const a of document.querySelectorAll('nav a')) a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  const sources = name === 'sources';
-  $('browse').hidden = $('searchform').hidden = sources;
+  const sources = name === 'sources', check = name === 'check';
+  $('browse').hidden = $('searchform').hidden = sources || check;
   $('sources-view').hidden = !sources;
+  $('check-view').hidden = $('checkform').hidden = !check;
   showFilters(false);
   if (sources) return openSources();
+  if (check) return openCheck();
   S = SECTIONS[name];
   document.title = S.heading;
   $('heading').textContent = S.heading;
@@ -394,7 +414,7 @@ async function load(name) {
       const r = await fetch(file);
       if (!r.ok) throw new Error(r.status);
       const data = await r.json();
-      return { source, updated: data.updated, rows: data[s.list].map(row => ({ ...row, source })) };
+      return { source, updated: data.updated, rows: data[s.list].map(row => ({ ...row, source, section: name })) };
     } catch { return { source, failed: source, rows: [] }; }
   }));
   s.rows = parts.flatMap(p => p.rows).filter(r => s.closes(r) >= day(0));

@@ -87,14 +87,26 @@ class ParseTest(unittest.TestCase):
     def test_rules_are_complete(self):
         rules = json.loads((Path(__file__).parent / "site" / "compliance.json").read_text("utf-8"))["rules"]
         self.assertEqual(len({r["id"] for r in rules}), len(rules))
-        official = ("europa.eu", "dgft.gov.in", "gst.gov.in", "worldbank.org")
+        official = ("europa.eu", "dgft.gov.in", "gst.gov.in", "worldbank.org", "gov.uk", "ecfr.gov", "fda.gov", "gso.org.sa", "sfda.gov.sa", "u.ae", "moiat.gov.ae")
         for r in rules:
             with self.subTest(r["id"]):
                 self.assertTrue(all(r[k] for k in ("name", "about", "issuer", "source", "when")))
                 self.assertIn(r["group"], ("bid", "product", "export"))
                 self.assertIn(r["level"], ("usually", "depends", "notice"))
-                self.assertTrue(urlparse(r["url"]).hostname.endswith(official))
+                host = "." + urlparse(r["url"]).hostname
+                self.assertTrue(any(host.endswith("." + o) for o in official), host)
+                self.assertIn(r["when"].get("where"), (None, "EU", "EEA", "UK", "US", "UAE", "SA", "GULF"))
+                self.assertEqual(r["group"] == "product", bool(r["when"].get("types")))
                 date.fromisoformat(r["checked"])
+
+    def test_customs_codes(self):
+        headings = json.loads((Path(__file__).parent / "site" / "hs.json").read_text("utf-8"))["headings"]
+        self.assertGreater(sum(len(subs) for _, subs in headings.values()), 5500)
+        self.assertEqual(headings["0910"][1]["30"], "Turmeric (curcuma)")
+        for head, (name, subs) in headings.items():
+            self.assertRegex(head, r"^\d{4}$")
+            self.assertTrue(name and subs)
+            self.assertTrue(all(len(end) == 2 and end.isdigit() for end in subs))
 
 
 if __name__ == "__main__":
