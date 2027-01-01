@@ -1,7 +1,7 @@
 import unittest
 
 from scrape import categorise, parse_detail, parse_list
-from scrape_tenders import deadline
+from scrape_tenders import parse
 
 CARD = """<article
   class="ecl-card"
@@ -37,11 +37,19 @@ class ParseTest(unittest.TestCase):
         )
         self.assertEqual(categorise([]), ["Other"])
 
-    def test_tender_deadline_is_indian_time(self):
-        notice = {"submission_deadline_date": "2027-01-08T00:00:00Z", "submission_deadline_time": "14:00"}
-        self.assertEqual(deadline(notice).isoformat(), "2027-01-08T14:00:00+05:30")
-        notice["submission_deadline_time"] = "00:00"
-        self.assertEqual(deadline(notice).isoformat(), "2027-01-08T23:59:00+05:30")
+    def test_tender(self):
+        notice = {
+            "id": "OP1", "bid_description": "Supply of  pumps", "notice_type": "Invitation for Bids",
+            "procurement_group": "GO", "noticedate": "16-Dec-2026", "notice_lang_name": "Spanish; Castilian",
+            "submission_deadline_date": "2027-01-08T00:00:00Z", "submission_deadline_time": "14:00",
+            "project_ctry_name": "Peru", "contact_email": "someone@example.com",
+        }
+        tender = parse(notice)
+        self.assertEqual((tender["closes"], tender["time"]), ("2027-01-08", "14:00"))
+        self.assertEqual((tender["type"], tender["country"], tender["language"]), ("Goods", "Peru", "Spanish"))
+        self.assertNotIn("someone@example.com", tender.values())
+        notice.update(submission_deadline_time="00:00", project_ctry_name=None)
+        self.assertEqual((parse(notice)["time"], parse(notice)["country"]), ("", "Not stated"))
 
 
 if __name__ == "__main__":
