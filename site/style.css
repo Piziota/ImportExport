@@ -5,15 +5,15 @@
 
 :root {
   color-scheme: light dark;
-  --page: light-dark(#f3f5f4, #0e1513);
-  --card: light-dark(#ffffff, #16201d);
-  --ink: light-dark(#13211d, #e9efec);
-  --muted: light-dark(#56655f, #9fb0a9);
-  --line: light-dark(#dde3e0, #2a3733);
-  --accent: light-dark(#0b6e57, #4cc3a0);
-  --on-accent: light-dark(#ffffff, #08231b);
-  --wash: light-dark(#e4f0ec, #1d302a);
-  --mast: light-dark(#0d332a, #0b211b);
+  --page: light-dark(#f4f5fa, #0d101c);
+  --card: light-dark(#ffffff, #161b2d);
+  --ink: light-dark(#141a2e, #e9ecf6);
+  --muted: light-dark(#565f78, #a0a9c2);
+  --line: light-dark(#dde1ec, #2a3150);
+  --accent: light-dark(#2343b8, #8fa8ff);
+  --on-accent: light-dark(#ffffff, #0d1638);
+  --wash: light-dark(#e8edfc, #1f2848);
+  --mast: light-dark(#14246b, #101a4a);
   --urgent: light-dark(#b02a1c, #ff9c8c);
   --urgent-wash: light-dark(#fceae7, #3a1e1a);
   --soon: light-dark(#865300, #f0bd62);
@@ -39,14 +39,14 @@ a { color: var(--accent); }
 nav { display: flex; gap: .25rem; padding: .25rem; border-radius: 10px; background: #ffffff1a; }
 nav a { padding: .5rem 1rem; border-radius: 7px; color: #fff; text-decoration: none; font-weight: 600; white-space: nowrap; }
 nav a:hover { background: #ffffff1a; }
-nav a[aria-current] { background: #fff; color: #0d332a; }
+nav a[aria-current] { background: #fff; color: #14246b; }
 nav span { font-weight: 400; opacity: .75; margin-left: .15rem; }
 h1 { font-size: clamp(1.7rem, 1.2rem + 2vw, 2.5rem); font-weight: 700; letter-spacing: -.02em; }
-#intro { margin-top: .5rem; max-width: 62ch; color: #d3e2dc; }
+#intro { margin-top: .5rem; max-width: 62ch; color: #d3daf5; }
 .search { position: relative; display: flex; max-width: 46rem; margin-top: 1.5rem; }
-.search svg { position: absolute; left: 1rem; top: 50%; width: 1.25rem; transform: translateY(-50%); fill: none; stroke: #56655f; stroke-width: 1.8; stroke-linecap: round; }
-.search input { flex: 1; min-width: 0; height: 3.4rem; padding: 0 1rem 0 2.9rem; border: 0; border-radius: 10px 0 0 10px; background: #fff; color: #13211d; font-size: 1.05rem; color-scheme: light; }
-.search input::placeholder { color: #5f6e68; }
+.search svg { position: absolute; left: 1rem; top: 50%; width: 1.25rem; transform: translateY(-50%); fill: none; stroke: #565f78; stroke-width: 1.8; stroke-linecap: round; }
+.search input { flex: 1; min-width: 0; height: 3.4rem; padding: 0 1rem 0 2.9rem; border: 0; border-radius: 10px 0 0 10px; background: #fff; color: #141a2e; font-size: 1.05rem; color-scheme: light; }
+.search input::placeholder { color: #5f6880; }
 .search button { padding: 0 1.6rem; border: 0; border-radius: 0 10px 10px 0; background: #ffc857; color: #2b1d00; font-weight: 650; }
 .search button:hover { background: #ffd57f; }
 
@@ -93,7 +93,7 @@ input[type=checkbox] { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; acc
 .chips button:hover { background: var(--accent); color: var(--on-accent); }
 .results { list-style: none; display: grid; gap: .75rem; }
 .result { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 1.5rem; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transition: border-color .15s, box-shadow .15s; }
-.result:hover { border-color: var(--accent); box-shadow: 0 4px 16px #0d332a14; }
+.result:hover { border-color: var(--accent); box-shadow: 0 4px 16px #14246b1a; }
 .result h3 { font-size: 1.08rem; font-weight: 650; text-wrap: pretty; }
 .result h3 button { border: 0; background: none; padding: 0; text-align: left; font-weight: inherit; line-height: inherit; overflow-wrap: anywhere; }
 .result h3 button::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
@@ -122,7 +122,7 @@ footer { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--l
 /* Details */
 dialog { width: min(36rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--card); color: var(--ink); box-shadow: -12px 0 40px #0004; }
 dialog[open] { display: flex; flex-direction: column; }
-dialog::backdrop { background: #0a1a15a6; }
+dialog::backdrop { background: #0a1030a6; }
 body:has(dialog[open]), body.filtering { overflow: hidden; }
 .dhead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 600; }
 .close { width: 2.5rem; height: 2.5rem; border: 0; border-radius: 8px; background: none; font-size: 1.6rem; line-height: 1; }
