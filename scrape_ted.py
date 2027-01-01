@@ -5,6 +5,7 @@ Uses the public TED search API. Standard library only.
 Services and works are left out: with them there are over 35,000 tenders.
 """
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -19,6 +20,9 @@ FIELDS = [
     "publication-number", "procedure-identifier", "notice-title", "buyer-name", "main-classification-proc",
     "contract-nature-main-proc", "deadline-receipt-tender-date-lot", "deadline-receipt-tender-time-lot",
     "publication-date", "estimated-value-proc", "estimated-value-cur-proc", "official-language",
+    # Conditions for bidders, one value per lot
+    "guarantee-required-lot", "submission-language", "electronic-signature-lot", "selection-criterion-lot",
+    "reserved-procurement-lot", "document-url-lot",
 ]
 # First two digits of the CPV product code.
 CATEGORIES = {
@@ -52,6 +56,9 @@ LANGUAGES = {
     "EST": "Estonian", "FIN": "Finnish", "FRA": "French", "GLE": "Irish", "HRV": "Croatian", "HUN": "Hungarian",
     "ITA": "Italian", "LAV": "Latvian", "LIT": "Lithuanian", "MLT": "Maltese", "NLD": "Dutch", "POL": "Polish",
     "POR": "Portuguese", "RON": "Romanian", "SLK": "Slovak", "SLV": "Slovenian", "SPA": "Spanish", "SWE": "Swedish",
+    "CAT": "Catalan", "EUS": "Basque", "GLG": "Galician", "ISL": "Icelandic", "LTZ": "Luxembourgish",
+    "MKD": "Macedonian", "NNO": "Norwegian", "NOB": "Norwegian", "NOR": "Norwegian", "OCI": "Occitan",
+    "SQI": "Albanian", "UKR": "Ukrainian",
 }
 
 
@@ -66,6 +73,35 @@ def search(body, tries=3):
             if attempt == tries - 1:
                 raise
             time.sleep(5 * (attempt + 1))
+
+
+def each(notice, field):
+    """Every distinct value of a field, whether TED sends one value, a list or a list per language."""
+    values = notice.get(field) or []
+    if isinstance(values, dict):
+        values = [v for group in values.values() for v in (group if isinstance(group, list) else [group])]
+    return sorted({str(v) for v in (values if isinstance(values, list) else [values])})
+
+
+def conditions(notice):
+    """What the notice says bidders must do. Anything it does not state is left out."""
+    found = {"cpv": notice["main-classification-proc"][0][:8]}
+    for key, field in (("deposit", "guarantee-required-lot"), ("esign", "electronic-signature-lot")):
+        values = [v.lower() for v in each(notice, field)]
+        if values:
+            found[key] = "some" if len(values) > 1 else "yes" if values == ["true"] else "no"
+    languages = sorted({LANGUAGES.get(v, v) for v in each(notice, "submission-language")})
+    if languages:
+        found["bidIn"] = languages
+    proof = [v for v in each(notice, "selection-criterion-lot") if v.startswith("slc-")]
+    if proof:
+        found["proof"] = proof
+    if any(v.startswith("res-") for v in each(notice, "reserved-procurement-lot")):
+        found["reserved"] = True
+    documents = [v for v in each(notice, "document-url-lot") if re.match(r"https?://[^\s/]+", v)]
+    if documents:
+        found["docs"] = documents[0]
+    return found
 
 
 def parse(notice, cutoff):
@@ -95,7 +131,7 @@ def parse(notice, cutoff):
     }
     if notice.get("estimated-value-proc"):
         tender["value"] = f'{float(notice["estimated-value-proc"]):,.0f} {notice["estimated-value-cur-proc"]}'
-    return tender
+    return tender | conditions(notice)
 
 
 def main():

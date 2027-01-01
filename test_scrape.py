@@ -1,7 +1,11 @@
+import json
 import unittest
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlparse
 
 from scrape import categorise, parse_detail, parse_list
-from scrape_ted import parse as parse_ted
+from scrape_ted import conditions, parse as parse_ted
 from scrape_tenders import parse
 
 CARD = """<article
@@ -65,6 +69,32 @@ class ParseTest(unittest.TestCase):
         self.assertEqual((tender["closes"], tender["time"]), ("2027-01-09", "11:30"))
         self.assertEqual((tender["category"], tender["value"]), ("Machinery & industrial", "7,500,000 PLN"))
         self.assertIsNone(parse_ted(notice, "2027-03-01"))
+        self.assertEqual(tender["cpv"], "42533000")
+        self.assertFalse({"deposit", "esign", "bidIn", "proof", "reserved", "docs"} & set(tender))  # not stated
+
+    def test_ted_conditions(self):
+        found = conditions({
+            "main-classification-proc": ["33140000"], "guarantee-required-lot": ["true", "false", "true"],
+            "electronic-signature-lot": ["true", "true"], "submission-language": ["POL", "ENG", "POL", "XXX"],
+            "selection-criterion-lot": ["slc-stand-ins", "other"], "reserved-procurement-lot": ["none", "res-ws"],
+            "document-url-lot": ["javascript:alert(1)", "https://buyer.example/docs"],
+        })
+        self.assertEqual(found, {
+            "cpv": "33140000", "deposit": "some", "esign": "yes", "bidIn": ["English", "Polish", "XXX"],
+            "proof": ["slc-stand-ins"], "reserved": True, "docs": "https://buyer.example/docs",
+        })
+
+    def test_rules_are_complete(self):
+        rules = json.loads((Path(__file__).parent / "site" / "compliance.json").read_text("utf-8"))["rules"]
+        self.assertEqual(len({r["id"] for r in rules}), len(rules))
+        official = ("europa.eu", "dgft.gov.in", "gst.gov.in", "worldbank.org")
+        for r in rules:
+            with self.subTest(r["id"]):
+                self.assertTrue(all(r[k] for k in ("name", "about", "issuer", "source", "when")))
+                self.assertIn(r["group"], ("bid", "product", "export"))
+                self.assertIn(r["level"], ("usually", "depends", "notice"))
+                self.assertTrue(urlparse(r["url"]).hostname.endswith(official))
+                date.fromisoformat(r["checked"])
 
 
 if __name__ == "__main__":

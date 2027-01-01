@@ -25,3 +25,9 @@ The page has two sections, Tenders and Import requests, built by `site/dashboard
 The font in `site/fonts/` is Commissioner, under the SIL Open Font License.
 
 The Sources section shows the three live feeds with their last update, and lists unused websites from `site/sources.json`, which is edited by hand.
+
+## Papers checklist
+
+Opening a tender or import request shows the papers an Indian manufacturer may need. The rules are in `site/compliance.json`, edited by hand. Each rule has an official link, the date it was checked, and a `when` block that decides where it shows: destination (`EU` or `EEA`), product code prefixes (`cpv`, `notCpv`), import request `categories`, source (`feed`), or proof named in the notice (`proof`).
+
+Product rules cover the EU only, for medical, food, textile, machinery, electrical and toy products. Anything that could not be confirmed on an official source is left out. Check every rule again every few months, and update its `checked` date. Dates to watch: EU machinery rules change on 20 January 2027, and India loses more EU duty preferences on 1 July 2027.

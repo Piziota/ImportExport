@@ -195,3 +195,35 @@ body:has(dialog[open]), body.filtering { overflow: hidden; }
   .due br, #csv span { display: none; }
   .dbody dl div { grid-template-columns: 1fr; gap: .1rem; }
 }
+
+/* Papers checklist */
+.bidder, .checklist { margin-top: 2rem; }
+.bidder h3, .checklist h3 { font-size: 1.2rem; }
+.bidder > p, .checklist > p { margin-top: .4rem; }
+.bidder dl { margin-top: 1rem; }
+.bidder > a { display: inline-block; margin-top: .5rem; font-weight: 600; }
+.checklist h4 { margin-top: 1.5rem; font-size: 1rem; }
+.checklist progress { width: 100%; height: .5rem; margin-top: .4rem; border: 0; border-radius: 99px; overflow: hidden; background: var(--line); appearance: none; }
+.checklist progress::-webkit-progress-bar { background: var(--line); }
+.checklist progress::-webkit-progress-value { background: var(--accent); }
+.checklist progress::-moz-progress-bar { background: var(--accent); }
+.ready { font-weight: 650; }
+.papers { list-style: none; margin-top: .5rem; }
+.papers li { padding: .85rem 0; border-top: 1px solid var(--line); }
+.papers label { display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; }
+.papers input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: .2rem; accent-color: var(--accent); }
+.papers label span { display: flex; flex-wrap: wrap; column-gap: .5rem; align-items: baseline; }
+.papers small { color: var(--muted); font-size: .85rem; font-weight: 400; }
+.papers small.notice { color: var(--accent); font-weight: 650; }
+.papers li > p { margin: .2rem 0 0 1.85rem; }
+.checklist .from, .gap { color: var(--muted); font-size: .9rem; }
+.tools { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.tools + .from { margin-top: 1rem; }
+
+@media print {
+  body:has(dialog[open]) > :not(dialog[open]), .dhead, .dfoot, .tools { display: none !important; }
+  html, body:has(dialog[open]) { overflow: visible; height: auto; }
+  dialog[open] { position: absolute; inset: 0 auto auto 0; overflow: visible; display: block; width: 100%; max-width: none; height: auto; max-height: none; margin: 0; border: 0; box-shadow: none; color: #000; background: #fff; }
+  .dbody { overflow: visible; height: auto; }
+  .papers li { break-inside: avoid; }
+}

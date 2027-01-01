@@ -29,7 +29,7 @@ const SECTIONS = {
     meta: t => [t.organisation, t.category, t.value && 'Est. ' + t.value],
     facts: t => [['Buyer', t.organisation], ['Country', values(t, 'country').join(', ')], ['Category', t.category], ['Estimated value', t.value], ['Language', t.language], ['Type of notice', [t.notice, t.method].filter(Boolean).join(', ')], ['Published', showDate(t.published)], ['Reference', t.reference || t.id], ['Source', t.source]],
     action: 'Open official notice',
-    csv: ['id', 'closes', 'time', 'title', 'country', 'organisation', 'category', 'value', 'language', 'notice', 'reference', 'project', 'published', 'source', 'url'],
+    csv: ['id', 'closes', 'time', 'title', 'country', 'organisation', 'category', 'value', 'language', 'deposit', 'bidIn', 'docs', 'notice', 'reference', 'project', 'published', 'source', 'url'],
     searchIn: ['title', 'country', 'organisation', 'project', 'reference', 'category', 'id'],
     credit: ['Sources: ', link('TED, © European Union', 'https://ted.europa.eu/'), ' and ', link('World Bank procurement notices', 'https://projects.worldbank.org/en/projects-operations/procurement'), ', reformatted. Closing times are local to the buyer. Confirm every detail on the official notice before bidding.'],
   },
@@ -130,6 +130,102 @@ function drawResult(row) {
   li.append(main, due);
   return li;
 }
+const EU = new Set('Austria,Belgium,Bulgaria,Croatia,Cyprus,Czechia,Denmark,Estonia,Finland,France,Germany,Greece,Hungary,Ireland,Italy,Latvia,Lithuania,Luxembourg,Malta,Netherlands,Poland,Portugal,Romania,Slovakia,Slovenia,Spain,Sweden'.split(','));
+const EEA = new Set([...EU, 'Norway', 'Iceland', 'Liechtenstein']);
+const RULE_GROUPS = [['bid', 'Bid papers'], ['product', 'Product certificates'], ['export', 'Export papers from India']];
+let rules;
+const loadRules = () => rules ??= fetch('compliance.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => d.rules).catch(e => { rules = null; throw e; });
+
+// Ticks are kept in this browser only. If storage is blocked they last until the page closes.
+let have = new Set();
+try { have = new Set(JSON.parse(localStorage.getItem('papers') || '[]')); } catch { /* start empty */ }
+function saveTicks() { try { localStorage.setItem('papers', JSON.stringify([...have])); } catch { /* storage blocked */ } }
+
+const shipsGoods = row => row.source === 'World Bank' ? row.category.startsWith('Goods') : !row.categories || row.categories.some(c => c !== 'Services & tourism');
+function applies({ when: w }, row) {
+  const inArea = area => values(row, 'country').some(c => area.has(c));
+  const starts = list => list.some(code => row.cpv?.startsWith(code));
+  return (!w.feed || w.feed === row.source)
+    && (!w.where || inArea(w.where === 'EU' ? EU : EEA))
+    && (!w.goods || shipsGoods(row))
+    && (!w.category || w.category.includes(row.category))
+    && (!w.proof || w.proof.some(code => row.proof?.includes(code)))
+    && (!w.cpv || (row.cpv ? starts(w.cpv) && !(w.notCpv && starts(w.notCpv)) : Boolean(row.categories?.some(c => w.categories.includes(c)))));
+}
+
+const YES_NO = { yes: 'Yes', no: 'No', some: 'For some lots' };
+function bidderFacts(row) {
+  const box = el('section', '', 'bidder'), dl = el('dl');
+  box.append(el('h3', 'Can you bid?'));
+  if (row.source === 'World Bank') {
+    box.append(el('p', 'World Bank rules let eligible firms from all countries bid. Some smaller tenders are only advertised locally, and a few firms are banned, so check the notice.'),
+      link('World Bank procurement rules', 'https://thedocs.worldbank.org/en/doc/c84273d1b230aeb2b0b8134de5dc8cd7-0290012025/original/Procurement-Regulations-7th-Edition-Sep-2025.pdf'));
+    return box;
+  }
+  box.append(el('p', 'Ask the buyer first. India is not a member of the WTO procurement agreement, so an Indian company has no guaranteed right to bid and the buyer may refuse.'),
+    link('Who is a member (WTO)', 'https://www.wto.org/english/tratop_e/gproc_e/memobs_e.htm'));
+  for (const [k, v] of [['Bid deposit', YES_NO[row.deposit]], ['Bid languages', row.bidIn?.join(', ')], ['Electronic signature', YES_NO[row.esign]], ['Reserved for certain groups', row.reserved && 'Yes, such as sheltered workshops']]) {
+    if (!v && k.startsWith('Reserved')) continue;
+    const div = el('div');
+    div.append(el('dt', k), el('dd', v || 'Not stated'));
+    dl.append(div);
+  }
+  box.append(dl);
+  if (row.docs) box.append(link('Get the tender documents', row.docs));
+  return box;
+}
+
+const LEVELS = { usually: 'Usually needed', depends: 'Depends on product', notice: 'Asked for in this notice' };
+function drawChecklist(box, row, all) {
+  const mine = all.filter(r => applies(r, row)), count = el('p', '', 'ready'), bar = el('progress');
+  const progress = () => {
+    const ready = mine.filter(r => have.has(r.id)).length;
+    count.textContent = `${ready} of ${mine.length} ready`;
+    bar.value = ready; bar.max = mine.length;
+    clear.hidden = !have.size;
+  };
+  const clear = button('Clear my ticks', 'text', () => { have.clear(); saveTicks(); drawChecklist(box, row, all); });
+  bar.setAttribute('aria-label', 'Papers ready');
+  box.replaceChildren(el('h3', 'Papers you may need'));
+  if (!mine.length) return box.append(el('p', 'This is not a supply of goods, so there is no export checklist. The official notice lists what bidders must send.'));
+  box.append(count, bar);
+  for (const [group, title] of RULE_GROUPS) {
+    const list = mine.filter(r => r.group === group);
+    const missing = group === 'product' && !list.length && shipsGoods(row);
+    if (!list.length && !missing) continue;
+    box.append(el('h4', title));
+    if (missing) {
+      const where = values(row, 'country');
+      box.append(el('p', where.some(c => EEA.has(c)) ? 'We do not have checked rules for this type of product yet. Ask the buyer which certificates they need.'
+        : 'We only have checked product rules for the EU so far. Ask the buyer which certificates they need.', 'gap'));
+    }
+    if (group === 'bid' && row.proof?.some(code => !list.some(r => r.when.proof?.includes(code)))) box.append(el('p', 'This notice also asks for proof that is not in this list. Read it in full.', 'gap'));
+    const ul = el('ul', '', 'papers');
+    ul.append(...list.map(r => {
+      const li = el('li'), label = el('label'), tick = el('input'), name = el('span'), level = row.categories && group === 'product' ? 'depends' : r.level;
+      tick.type = 'checkbox'; tick.checked = have.has(r.id);
+      tick.onchange = () => { tick.checked ? have.add(r.id) : have.delete(r.id); saveTicks(); progress(); };
+      name.append(el('b', r.name), el('small', LEVELS[level], level));
+      label.append(tick, name);
+      const from = el('p', 'From: ' + r.issuer + '. ', 'from');
+      from.append(link(r.source, r.url));
+      li.append(label, el('p', r.about), from);
+      return li;
+    }));
+    box.append(ul);
+  }
+  const tools = el('p', '', 'tools');
+  tools.append(button('Print checklist', 'text', () => window.print()), clear);
+  box.append(tools, el('p', `A guide, not legal advice, and not a complete list. The official notice and the buyer decide. Rules checked ${showDate(mine.map(r => r.checked).sort()[0])}. Your ticks stay on this device.`, 'from'));
+  progress();
+}
+function checklist(row) {
+  const box = el('section', '', 'checklist');
+  box.append(el('h3', 'Papers you may need'), el('p', 'Loading…'));
+  loadRules().then(all => drawChecklist(box, row, all)).catch(() => box.lastChild.textContent = 'Could not load the checklist. Please close this and try again.');
+  return box;
+}
+
 function openDetail(row) {
   const [title, sub] = S.split(row), h = el('h2', title), dl = el('dl');
   h.id = 'd-title';
@@ -140,7 +236,7 @@ function openDetail(row) {
     dl.append(div);
   }
   $('d-tag').textContent = values(row, 'country').slice(0, 2).join(', ');
-  $('d-body').replaceChildren(h, dueBadge(row), ...(sub ? [el('p', sub)] : []), dl);
+  $('d-body').replaceChildren(h, dueBadge(row), ...(sub ? [el('p', sub)] : []), dl, ...(row.source === 'Enterprise Europe Network' ? [] : [bidderFacts(row)]), checklist(row));
   $('d-link').textContent = S.action;
   $('d-link').href = row.url;
   $('detail').showModal();
