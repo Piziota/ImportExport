@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indian tenders dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav aria-label="Dashboards">
+  <a href="./">Buyer requests</a>
+  <a href="tenders.html" aria-current="page">Indian tenders</a>
+</nav>
+<header>
+  <h1>Indian tenders dashboard</h1>
+  <span class="muted" id="updated"></span>
+</header>
+
+<section class="card">
+  <h2>Search the official tender portals</h2>
+  <div class="portals">
+    <a href="https://eprocure.gov.in/cppp/#/activeTenders" target="_blank" rel="noopener">Central portal (CPPP)<span>Central and state government tenders</span></a>
+    <a href="https://bidplus.gem.gov.in/all-bids" target="_blank" rel="noopener">GeM bids<span>Government e-Marketplace</span></a>
+    <a href="https://etenders.gov.in/" target="_blank" rel="noopener">Public sector companies<span>Central PSU tenders</span></a>
+    <a href="https://www.ireps.gov.in/" target="_blank" rel="noopener">Indian Railways<span>IREPS tenders</span></a>
+    <a href="https://defproc.gov.in/" target="_blank" rel="noopener">Defence<span>Ministry of Defence tenders</span></a>
+  </div>
+</section>
+
+<section class="card filters" aria-label="Filters">
+  <select id="days" class="control" aria-label="Closing date">
+    <option value="">Closing any time</option>
+    <option value="3">Closing in 3 days</option>
+    <option value="7">Closing in 7 days</option>
+    <option value="15">Closing in 15 days</option>
+    <option value="30">Closing in 30 days</option>
+  </select>
+  <select id="type" class="control" aria-label="Category"><option value="">All categories</option></select>
+  <input type="search" id="q" class="control search" placeholder="Search work, project or organisation" aria-label="Search">
+  <button type="button" class="plain" id="reset">Reset</button>
+</section>
+
+<section class="card">
+  <div class="tablehead"><div><h2 id="count" role="status">Loading…</h2><span class="muted">World Bank-funded tenders only. Times are as published, taken as Indian time.</span></div><button type="button" class="control" id="csv">Download CSV</button></div>
+  <table>
+    <thead><tr id="heads"></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</section>
+
+<footer class="muted">Source: <a href="https://projects.worldbank.org/en/projects-operations/procurement">World Bank procurement notices</a>, reformatted. Confirm every detail and check for corrigenda on the official notice before bidding.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
+const COLUMNS = [['closes', 'Closes'], ['title', 'Tender'], ['organisation', 'Organisation'], ['type', 'Category'], ['published', 'Published']];
+let tenders = [], shown = [], sort = 'closes', dir = 1;
+
+const showDate = s => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+const dayNumber = d => Math.floor((+d + 5.5 * 36e5) / 864e5); // calendar day in India
+function daysLeft(t) {
+  const n = dayNumber(new Date(t.closes)) - dayNumber(Date.now());
+  return n <= 0 ? 'Closes today' : n === 1 ? '1 day left' : n + ' days left';
+}
+function closing(t) {
+  const time = t.timeGiven ? ', ' + t.closes.slice(11, 16) : '';
+  return showDate(t.closes) + time;
+}
+function draw() {
+  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), days = $('days').value;
+  shown = tenders.filter(t => (!days || new Date(t.closes) <= Date.now() + days * 864e5)
+    && (!$('type').value || t.type === $('type').value)
+    && words.every(w => t.text.includes(w)));
+  shown.sort((a, b) => dir * a[sort].localeCompare(b[sort]) || a.closes.localeCompare(b.closes));
+  $('heads').replaceChildren(...COLUMNS.map(([key, name]) => {
+    const th = el('th'), b = el('button', name);
+    if (key === sort) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+    b.type = 'button'; b.dataset.sort = key;
+    th.append(b);
+    return th;
+  }));
+  $('rows').replaceChildren(...shown.map(t => {
+    const tr = el('tr'), when = el('td', '', 'date'), req = el('td', '', 'req'), b = el('button', t.title, 'title');
+    when.append(el('strong', daysLeft(t)), el('br'), closing(t));
+    b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => {
+      const open = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', !open);
+      if (open) return tr.nextSibling.remove();
+      const row = el('tr', '', 'detail'), td = el('td'), a = el('a', 'Open the official notice');
+      td.colSpan = COLUMNS.length;
+      a.href = t.url; a.target = '_blank'; a.rel = 'noopener';
+      td.append(el('p', 'Project: ' + t.project), el('p', 'Notice: ' + [t.notice, t.method].filter(Boolean).join(', ')), el('p', 'Reference: ' + t.reference), a);
+      row.append(td);
+      tr.after(row);
+    };
+    req.append(b);
+    tr.append(when, req, el('td', t.organisation), el('td', t.type), el('td', showDate(t.published), 'date'));
+    return tr;
+  }));
+  $('count').textContent = shown.length ? `${shown.length} of ${tenders.length} open tenders` : 'No open tenders match.';
+  $('csv').disabled = !shown.length;
+}
+$('csv').onclick = () => {
+  const cell = v => '"' + (/^[=+\-@]/.test(v) ? "'" + v : v).replaceAll('"', '""') + '"';
+  const keys = ['id', 'closes', 'title', 'organisation', 'type', 'notice', 'reference', 'project', 'published', 'url'];
+  const csv = '\ufeff' + [keys, ...shown.map(t => keys.map(k => t[k]))].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'indian-tenders.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('heads').onclick = e => {
+  const key = e.target.dataset.sort;
+  if (!key) return;
+  dir = key === sort ? -dir : key === 'published' ? -1 : 1;
+  sort = key;
+  draw();
+  $('heads').querySelector(`[data-sort=${key}]`).focus();
+};
+$('days').onchange = $('type').onchange = $('q').oninput = draw;
+$('reset').onclick = () => { $('days').value = $('type').value = $('q').value = ''; draw(); };
+
+fetch('tenders.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
+  tenders = data.tenders.filter(t => new Date(t.closes) > Date.now());
+  for (const t of tenders) t.text = [t.title, t.organisation, t.project, t.reference, t.type].join(' ').toLowerCase();
+  [...new Set(tenders.map(t => t.type))].sort().forEach(v => $('type').add(new Option(v, v)));
+  $('updated').textContent = 'Updated ' + new Date(data.updated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  draw();
+}).catch(() => { $('count').textContent = 'Could not load the tenders. Please reload the page.'; });
+</script>
+</body>
+</html>

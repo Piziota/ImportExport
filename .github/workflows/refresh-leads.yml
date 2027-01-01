@@ -5,7 +5,7 @@ on:
     - cron: "17 3 * * *" # daily, 03:17 UTC; runs on the default branch only
   workflow_dispatch:
   push:
-    paths: [scrape.py, .github/workflows/refresh-leads.yml]
+    paths: [scrape.py, scrape_tenders.py, .github/workflows/refresh-leads.yml]
 
 permissions:
   contents: write
@@ -19,13 +19,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 -m unittest
-      - run: python3 scrape.py
-      - name: Commit new leads
+      # One source being down must not stop the other from updating.
+      - id: leads
+        run: python3 scrape.py
+        continue-on-error: true
+      - id: tenders
+        run: python3 scrape_tenders.py
+        continue-on-error: true
+      - name: Commit new data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/leads.json
+          git add site/leads.json site/tenders.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh leads"
           git pull --rebase
           git push
+      - name: Report a source that failed
+        if: steps.leads.outcome == 'failure' || steps.tenders.outcome == 'failure'
+        run: exit 1

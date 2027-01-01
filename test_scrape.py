@@ -1,6 +1,7 @@
 import unittest
 
 from scrape import categorise, parse_detail, parse_list
+from scrape_tenders import deadline
 
 CARD = """<article
   class="ecl-card"
@@ -35,6 +36,12 @@ class ParseTest(unittest.TestCase):
             ["Clothing & textiles", "Food & drink", "Other manufacturing"],
         )
         self.assertEqual(categorise([]), ["Other"])
+
+    def test_tender_deadline_is_indian_time(self):
+        notice = {"submission_deadline_date": "2027-01-08T00:00:00Z", "submission_deadline_time": "14:00"}
+        self.assertEqual(deadline(notice).isoformat(), "2027-01-08T14:00:00+05:30")
+        notice["submission_deadline_time"] = "00:00"
+        self.assertEqual(deadline(notice).isoformat(), "2027-01-08T23:59:00+05:30")
 
 
 if __name__ == "__main__":
