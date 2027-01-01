@@ -4,6 +4,7 @@ const link = (text, href) => { const a = el('a', text); a.href = href; a.target 
 const day = offset => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
 const showDate = s => new Date(s + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const values = (row, key) => [].concat(row[key]);
+const num = n => n.toLocaleString('en-GB');
 const PER_PAGE = 25, TOP = 8;
 
 function daysLeft(date) {
@@ -18,24 +19,26 @@ function closesCell(t) {
 
 const SECTIONS = {
   tenders: {
-    file: 'tenders.json', list: 'tenders', noun: 'tenders', heading: 'Tenders',
-    intro: 'Open World Bank-funded public tenders from every country that has one. Closing times are local to the buyer.',
-    search: 'Search work, project or organisation',
+    files: [['tenders.json', 'World Bank'], ['tenders-eu.json', 'European Union (TED)']], list: 'tenders', noun: 'tenders', heading: 'Tenders',
+    intro: 'Open World Bank-funded tenders worldwide, and EU public tenders for goods. Closing times are local to the buyer. EU buyers can refuse bidders from some non-EU countries, so check you are eligible first.',
+    search: 'Search product, work or organisation',
     days: [['', 'Closing any time'], [3, 'Closing in 3 days'], [7, 'Closing in 7 days'], [15, 'Closing in 15 days'], [30, 'Closing in 30 days']],
     inDays: (t, n) => t.closes <= day(+n),
     isOpen: t => t.closes >= day(0),
-    facets: { country: 'Country', type: 'Category', language: 'Language' },
-    charts: { type: 'Tenders by category', country: 'Tenders by country' },
-    stats: [['Matching tenders', r => r.length], ['Closing in next 7 days', r => r.filter(t => t.closes <= day(7)).length], ['Published in last 30 days', r => r.filter(t => t.published >= day(-30)).length], ['Countries and regions', r => new Set(r.map(t => t.country).filter(c => c !== 'Not stated')).size]],
+    facets: { country: 'Country', category: 'Category', language: 'Language', source: 'Source' },
+    charts: { category: 'Tenders by category', country: 'Tenders by country' },
+    stats: [['Matching tenders', r => r.length], ['Closing in next 7 days', r => r.filter(t => t.closes <= day(7)).length], ['Published in last 30 days', r => r.filter(t => t.published >= day(-30)).length], ['Countries and regions', r => new Set(r.flatMap(t => t.country).filter(c => c !== 'Not stated')).size]],
     sort: 'closes', dir: 1,
-    columns: [['closes', 'Closes', closesCell], ['title', 'Tender'], ['country', 'Country'], ['organisation', 'Organisation'], ['type', 'Category'], ['published', 'Published', t => el('td', showDate(t.published), 'date')]],
-    detail: t => [el('p', 'Project: ' + t.project), el('p', 'Notice: ' + [t.notice, t.method].filter(Boolean).join(', ') + ' (' + t.language + ')'), el('p', 'Reference: ' + t.reference), link('Open the official notice', t.url)],
-    csv: ['id', 'closes', 'time', 'title', 'country', 'organisation', 'type', 'notice', 'language', 'reference', 'project', 'published', 'url'],
-    searchIn: ['title', 'country', 'organisation', 'project', 'reference', 'type'],
-    source: ['Source: ', link('World Bank procurement notices', 'https://projects.worldbank.org/en/projects-operations/procurement'), ', reformatted. Confirm every detail on the official notice before bidding.'],
+    columns: [['closes', 'Closes', closesCell], ['title', 'Tender'], ['country', 'Country'], ['organisation', 'Organisation'], ['category', 'Category'], ['published', 'Published', t => el('td', showDate(t.published), 'date')]],
+    detail: t => [
+      ...[['Project', t.project], ['Notice', [t.notice, t.method].filter(Boolean).join(', ')], ['Estimated value', t.value], ['Language', t.language], ['Reference', t.reference || t.id], ['Source', t.source]].filter(x => x[1]).map(([k, v]) => el('p', k + ': ' + v)),
+      link('Open the official notice', t.url)],
+    csv: ['id', 'closes', 'time', 'title', 'country', 'organisation', 'category', 'value', 'language', 'notice', 'reference', 'project', 'published', 'source', 'url'],
+    searchIn: ['title', 'country', 'organisation', 'project', 'reference', 'category', 'id'],
+    source: ['Source: ', link('World Bank procurement notices', 'https://projects.worldbank.org/en/projects-operations/procurement'), ' and ', link('TED, © European Union', 'https://ted.europa.eu/'), ', reformatted. Confirm every detail on the official notice before bidding.'],
   },
   requests: {
-    file: 'leads.json', list: 'leads', noun: 'import requests', heading: 'Import requests',
+    files: [['leads.json', 'Enterprise Europe Network']], list: 'leads', noun: 'import requests', heading: 'Import requests',
     intro: 'Open requests from companies looking for suppliers, in all buyer countries the source covers.',
     search: 'Search product or keyword',
     days: [['', 'Published any time'], [7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days']],
@@ -84,7 +87,7 @@ function drawMenu(key, counts) {
     const label = el('label'), box = el('input');
     box.type = 'checkbox'; box.value = v; box.checked = picked[key].has(v);
     box.onchange = () => toggle(key, v);
-    label.append(box, el('span', v), el('span', n));
+    label.append(box, el('span', v), el('span', num(n)));
     return label;
   }));
   panel.scrollTop = top;
@@ -100,7 +103,7 @@ function drawBars(key, counts) {
     b.type = 'button'; b.title = `${v}: ${n}`; b.dataset.value = v;
     b.setAttribute('aria-pressed', picked[key].has(v));
     fill.style.width = `calc((100% - 2.5rem) * ${n / max})`;
-    track.append(fill, el('span', n));
+    track.append(fill, el('span', num(n)));
     b.append(el('span', v), track);
     b.onclick = () => toggle(key, v);
     return b;
@@ -143,8 +146,8 @@ function drawTable() {
     return th;
   }));
   $('rows').replaceChildren(...shown.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map(drawRow));
-  $('count').textContent = shown.length ? `${shown.length} of ${S.rows.length} ${S.noun}` : `No ${S.noun} match. Remove a filter or press Reset.`;
-  $('page').textContent = `Page ${page + 1} of ${pages}`;
+  $('count').textContent = shown.length ? `${num(shown.length)} of ${num(S.rows.length)} ${S.noun}` : `No ${S.noun} match. Remove a filter or press Reset.`;
+  $('page').textContent = `Page ${num(page + 1)} of ${num(pages)}`;
   $('prev').disabled = page === 0;
   $('next').disabled = page >= pages - 1;
   $('csv').disabled = !shown.length;
@@ -169,7 +172,7 @@ function update() {
   })));
   $('stats').replaceChildren(...S.stats.map(([name, count]) => {
     const card = el('div', '', 'card');
-    card.append(el('span', name, 'muted'), el('strong', count(shown)));
+    card.append(el('span', name, 'muted'), el('strong', num(count(shown))));
     return card;
   }));
   drawTable();
@@ -207,11 +210,11 @@ function openSection() {
   resetFilters();
   $('updated').textContent = S.updated ? 'Updated ' + new Date(S.updated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '';
   update();
-  if (S.failed) $('count').textContent = `Could not load the ${S.noun}. Please reload the page.`;
+  if (S.failed.length) $('intro').textContent = `Could not load ${S.failed.join(' and ')}. Please reload the page.`;
 }
 
 function downloadCsv() {
-  const cell = v => { v = [].concat(v).join('; '); return '"' + (/^[=+\-@]/.test(v) ? "'" + v : v).replaceAll('"', '""') + '"'; };
+  const cell = v => { v = [].concat(v ?? '').join('; '); return '"' + (/^[=+\-@]/.test(v) ? "'" + v : v).replaceAll('"', '""') + '"'; };
   const csv = '\ufeff' + [S.csv, ...shown.map(r => S.csv.map(k => r[k]))].map(r => r.map(cell).join(',')).join('\r\n');
   const a = el('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -236,15 +239,23 @@ $('reset').onclick = () => { resetFilters(); update(); };
 document.addEventListener('click', e => document.querySelectorAll('.menu[open]').forEach(m => { if (!e.composedPath().includes(m)) m.open = false; }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.menu[open]').forEach(m => { m.open = false; m.querySelector('summary').focus(); }); });
 
-Promise.all(Object.entries(SECTIONS).map(async ([name, s]) => {
-  s.rows = [];
-  try {
-    const r = await fetch(s.file);
-    if (!r.ok) throw new Error(r.status);
-    const data = await r.json();
-    s.rows = data[s.list].filter(s.isOpen);
-    s.updated = data.updated;
-    for (const row of s.rows) row.text = s.searchIn.flatMap(k => row[k]).join(' ').toLowerCase();
-    $('n-' + name).textContent = `(${s.rows.length})`;
-  } catch { s.failed = true; }
-})).then(() => { openSection(); window.addEventListener('hashchange', openSection); });
+async function load(name) {
+  const s = SECTIONS[name];
+  const parts = await Promise.all(s.files.map(async ([file, source]) => {
+    try {
+      const r = await fetch(file);
+      if (!r.ok) throw new Error(r.status);
+      const data = await r.json();
+      return { updated: data.updated, rows: data[s.list].map(row => ({ ...row, source })) };
+    } catch { return { failed: source, rows: [] }; }
+  }));
+  s.rows = parts.flatMap(p => p.rows).filter(s.isOpen);
+  for (const row of s.rows) {
+    row.url ??= `https://ted.europa.eu/en/notice/-/detail/${row.id}`; // left out of the EU file to keep it small
+    row.text = s.searchIn.flatMap(k => row[k] ?? '').join(' ').toLowerCase();
+  }
+  s.updated = parts.map(p => p.updated).filter(Boolean).sort()[0]; // the oldest, so stale data shows
+  s.failed = parts.map(p => p.failed).filter(Boolean);
+  $('n-' + name).textContent = `(${num(s.rows.length)})`;
+}
+Promise.all(Object.keys(SECTIONS).map(load)).then(() => { openSection(); window.addEventListener('hashchange', openSection); });

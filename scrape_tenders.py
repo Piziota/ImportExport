@@ -17,16 +17,16 @@ API = (
 )
 NOTICE = "https://projects.worldbank.org/en/projects-operations/procurement-detail/{}"
 OUT = Path(__file__).parent / "site" / "tenders.json"
-TYPES = {"CW": "Civil works", "GO": "Goods", "NC": "Non-consulting services", "CS": "Consulting services"}
+TYPES = {"CW": "Civil works", "GO": "Goods, type not stated", "NC": "Non-consulting services", "CS": "Consulting services"}
 
 
 def parse(notice):
     return {
         "id": notice["id"],
         "title": text(notice["bid_description"]),
-        "country": notice.get("project_ctry_name") or "Not stated",
+        "country": (notice.get("project_ctry_name") or "Not stated").replace("Turkiye", "Türkiye"),
         "organisation": text(notice.get("contact_organization") or ""),
-        "type": TYPES.get(notice.get("procurement_group"), "Other"),
+        "category": TYPES.get(notice.get("procurement_group"), "Other"),
         "language": (notice.get("notice_lang_name") or "Not stated").split(";")[0],
         "notice": notice["notice_type"],
         "method": notice.get("procurement_method_name") or "",

@@ -1,6 +1,7 @@
 import unittest
 
 from scrape import categorise, parse_detail, parse_list
+from scrape_ted import parse as parse_ted
 from scrape_tenders import parse
 
 CARD = """<article
@@ -46,10 +47,24 @@ class ParseTest(unittest.TestCase):
         }
         tender = parse(notice)
         self.assertEqual((tender["closes"], tender["time"]), ("2027-01-08", "14:00"))
-        self.assertEqual((tender["type"], tender["country"], tender["language"]), ("Goods", "Peru", "Spanish"))
+        self.assertEqual((tender["category"], tender["country"], tender["language"]), ("Goods, type not stated", "Peru", "Spanish"))
         self.assertNotIn("someone@example.com", tender.values())
         notice.update(submission_deadline_time="00:00", project_ctry_name=None)
         self.assertEqual((parse(notice)["time"], parse(notice)["country"]), ("", "Not stated"))
+
+    def test_ted_tender(self):
+        notice = {
+            "publication-number": "7-2026", "notice-title": {"eng": "Poland – Heat pumps – Zakup &amp; montaż – II"},
+            "buyer-name": {"pol": ["Gmina"]}, "main-classification-proc": ["42533000"], "official-language": ["POL"],
+            "publication-date": "2026-12-31+01:00", "estimated-value-proc": "7500000", "estimated-value-cur-proc": "PLN",
+            "deadline-receipt-tender-date-lot": ["2026-12-01+01:00", "2027-02-01+01:00", "2027-01-09+01:00"],
+            "deadline-receipt-tender-time-lot": ["09:00:00+01:00", "10:00:00+01:00", "11:30:00+01:00"],
+        }
+        tender = parse_ted(notice, "2027-01-01")
+        self.assertEqual((tender["country"], tender["title"]), ("Poland", "Heat pumps – Zakup & montaż – II"))
+        self.assertEqual((tender["closes"], tender["time"]), ("2027-01-09", "11:30"))
+        self.assertEqual((tender["category"], tender["value"]), ("Machinery & industrial", "7,500,000 PLN"))
+        self.assertIsNone(parse_ted(notice, "2027-03-01"))
 
 
 if __name__ == "__main__":
