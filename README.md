@@ -21,3 +21,5 @@ The three active sources are ExportersIndia, Enterprise Europe Network, and Expo
 ## Tenders
 
 The page has two sections, Tenders and Import requests, built by `site/dashboard.js`. Tenders are open World Bank-funded tenders in all countries, from the World Bank's public API, and open EU goods tenders from the TED search API. EU services and works are left out to keep the page fast. India's CPPP portal is only linked, because its lists are behind a CAPTCHA and republishing needs each department's permission (checked 1 Jan 2027).
+
+The font in `site/fonts/` is Commissioner, under the SIL Open Font License.

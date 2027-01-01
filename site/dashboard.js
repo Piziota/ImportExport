@@ -1,68 +1,66 @@
 const $ = id => document.getElementById(id);
-const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
+const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const button = (text, cls, onclick) => { const b = el('button', text, cls); b.type = 'button'; b.onclick = onclick; return b; };
 const link = (text, href) => { const a = el('a', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+const num = n => n.toLocaleString('en-GB');
 const day = offset => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
 const showDate = s => new Date(s + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const values = (row, key) => [].concat(row[key]);
-const num = n => n.toLocaleString('en-GB');
-const PER_PAGE = 25, TOP = 8;
-
-function daysLeft(date) {
-  const n = Math.round((Date.parse(date) - Date.parse(day(0))) / 864e5);
-  return n <= 0 ? 'Closes today' : n === 1 ? '1 day left' : n + ' days left';
-}
-function closesCell(t) {
-  const td = el('td', '', 'date');
-  td.append(el('strong', daysLeft(t.closes)), el('br'), showDate(t.closes) + (t.time ? ', ' + t.time : ''));
-  return td;
-}
+const PER_PAGE = 20;
+const topCount = key => (key === 'category' || key === 'categories' ? 12 : 7); // shown before "Show all"
 
 const SECTIONS = {
   tenders: {
-    files: [['tenders.json', 'World Bank'], ['tenders-eu.json', 'European Union (TED)']], list: 'tenders', noun: 'tenders', heading: 'Tenders',
-    intro: 'Open World Bank-funded tenders worldwide, and EU public tenders for goods. Closing times are local to the buyer. EU buyers can refuse bidders from some non-EU countries, so check you are eligible first.',
-    search: 'Search product, work or organisation',
-    days: [['', 'Closing any time'], [3, 'Closing in 3 days'], [7, 'Closing in 7 days'], [15, 'Closing in 15 days'], [30, 'Closing in 30 days']],
+    files: [['tenders.json', 'World Bank'], ['tenders-eu.json', 'European Union (TED)']], list: 'tenders',
+    noun: ['tender', 'tenders'], heading: 'Find public tenders to supply',
+    intro: 'EU tenders for goods, and World Bank-funded tenders worldwide. EU buyers can refuse bidders from some non-EU countries, so check you are eligible first.',
+    search: 'Product, work or organisation',
+    dateLabel: 'Closing within',
+    days: [['', 'Any time'], [3, '3 days'], [7, '7 days'], [15, '15 days'], [30, '30 days']],
     inDays: (t, n) => t.closes <= day(+n),
-    isOpen: t => t.closes >= day(0),
-    facets: { country: 'Country', category: 'Category', language: 'Language', source: 'Source' },
-    charts: { category: 'Tenders by category', country: 'Tenders by country' },
-    stats: [['Matching tenders', r => r.length], ['Closing in next 7 days', r => r.filter(t => t.closes <= day(7)).length], ['Published in last 30 days', r => r.filter(t => t.published >= day(-30)).length], ['Countries and regions', r => new Set(r.flatMap(t => t.country).filter(c => c !== 'Not stated')).size]],
-    sort: 'closes', dir: 1,
-    columns: [['closes', 'Closes', closesCell], ['title', 'Tender'], ['country', 'Country'], ['organisation', 'Organisation'], ['category', 'Category'], ['published', 'Published', t => el('td', showDate(t.published), 'date')]],
-    detail: t => [
-      ...[['Project', t.project], ['Notice', [t.notice, t.method].filter(Boolean).join(', ')], ['Estimated value', t.value], ['Language', t.language], ['Reference', t.reference || t.id], ['Source', t.source]].filter(x => x[1]).map(([k, v]) => el('p', k + ': ' + v)),
-      link('Open the official notice', t.url)],
+    closes: t => t.closes,
+    facets: { category: 'Category', country: 'Country', language: 'Language', source: 'Source' },
+    sorts: [['published', -1, 'Newest first'], ['closes', 1, 'Closing soonest'], ['country', 1, 'Country A to Z']],
+    // EU titles read "Product in English – title in the buyer's language".
+    split: t => {
+      const i = t.source.startsWith('European') ? t.title.indexOf(' – ') : -1;
+      return i > 0 ? [t.title.slice(0, i), t.title.slice(i + 3)] : [t.title, t.project ?? ''];
+    },
+    meta: t => [t.organisation, t.category, t.value && 'Est. ' + t.value],
+    facts: t => [['Buyer', t.organisation], ['Country', values(t, 'country').join(', ')], ['Category', t.category], ['Estimated value', t.value], ['Language', t.language], ['Type of notice', [t.notice, t.method].filter(Boolean).join(', ')], ['Published', showDate(t.published)], ['Reference', t.reference || t.id], ['Source', t.source]],
+    action: 'Open official notice',
     csv: ['id', 'closes', 'time', 'title', 'country', 'organisation', 'category', 'value', 'language', 'notice', 'reference', 'project', 'published', 'source', 'url'],
     searchIn: ['title', 'country', 'organisation', 'project', 'reference', 'category', 'id'],
-    source: ['Source: ', link('World Bank procurement notices', 'https://projects.worldbank.org/en/projects-operations/procurement'), ' and ', link('TED, © European Union', 'https://ted.europa.eu/'), ', reformatted. Confirm every detail on the official notice before bidding.'],
+    credit: ['Sources: ', link('TED, © European Union', 'https://ted.europa.eu/'), ' and ', link('World Bank procurement notices', 'https://projects.worldbank.org/en/projects-operations/procurement'), ', reformatted. Closing times are local to the buyer. Confirm every detail on the official notice before bidding.'],
   },
   requests: {
-    files: [['leads.json', 'Enterprise Europe Network']], list: 'leads', noun: 'import requests', heading: 'Import requests',
-    intro: 'Open requests from companies looking for suppliers, in all buyer countries the source covers.',
-    search: 'Search product or keyword',
-    days: [['', 'Published any time'], [7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days']],
+    files: [['leads.json', 'Enterprise Europe Network']], list: 'leads',
+    noun: ['import request', 'import requests'], heading: 'Find companies looking for suppliers',
+    intro: 'Open requests from businesses that want to buy, import or outsource. Contact them through Enterprise Europe Network.',
+    search: 'Product or keyword',
+    dateLabel: 'Published within',
+    days: [['', 'Any time'], [7, '7 days'], [30, '30 days'], [90, '90 days']],
     inDays: (l, n) => l.published >= day(-n),
-    isOpen: l => l.expires >= day(0),
+    closes: l => l.expires,
     india: l => l.targets.includes('India') || l.targets.includes('All countries'),
-    facets: { country: 'Buyer country', categories: 'Category', partnership: 'Agreement' },
-    charts: { categories: 'Requests by category', country: 'Requests by buyer country' },
-    stats: [['Matching requests', r => r.length], ['Published in last 30 days', r => r.filter(l => l.published >= day(-30)).length], ['Closing in next 30 days', r => r.filter(l => l.expires <= day(30)).length], ['Buyer countries', r => new Set(r.map(l => l.country)).size]],
-    sort: 'published', dir: -1,
-    columns: [['published', 'Published', l => el('td', showDate(l.published), 'date')], ['title', 'Request'], ['country', 'Buyer country'], ['categories', 'Category'], ['partnership', 'Agreement', l => el('td', l.partnership.map(p => p.replace(' agreement', '')).join(', '))], ['expires', 'Open until', l => el('td', showDate(l.expires), 'date exp')]],
-    detail: l => [el('p', l.summary), el('p', 'Keywords: ' + l.keywords.map(k => k.replace(/^\d+ - /, '')).join('; '), 'muted'), el('p', 'Looking for partners in: ' + (l.targets.includes('All countries') ? 'All countries' : l.targets.join(', ')), 'muted'), el('p', 'Reference: ' + l.reference, 'muted'), link('View and contact on EEN', l.url)],
+    facets: { categories: 'Category', country: 'Buyer country', partnership: 'Agreement' },
+    sorts: [['published', -1, 'Newest first'], ['expires', 1, 'Closing soonest'], ['country', 1, 'Country A to Z']],
+    split: l => [l.title, l.summary],
+    meta: l => [l.categories.slice(0, 2).join(', ') + (l.categories.length > 2 ? ` +${l.categories.length - 2}` : ''), 'Published ' + showDate(l.published)],
+    facts: l => [['Buyer country', l.country], ['Categories', l.categories.join(', ')], ['Agreement', l.partnership.join(', ')], ['Looking in', l.targets.includes('All countries') ? 'All countries' : l.targets.join(', ')], ['Keywords', l.keywords.map(k => k.replace(/^\d+ - /, '')).join(', ')], ['Published', showDate(l.published)], ['Reference', l.reference]],
+    action: 'View and contact on EEN',
     csv: ['reference', 'published', 'expires', 'title', 'country', 'categories', 'partnership', 'summary', 'targets', 'url'],
     searchIn: ['title', 'summary', 'reference', 'country', 'categories', 'keywords'],
-    source: ['Source: ', link('Enterprise Europe Network', 'https://een.ec.europa.eu/partnering-opportunities'), ', © European Union, ', link('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'), '. Filtered, grouped into categories and reformatted.'],
+    credit: ['Source: ', link('Enterprise Europe Network', 'https://een.ec.europa.eu/partnering-opportunities'), ', © European Union, ', link('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'), '. Filtered, grouped into categories and reformatted.'],
   },
 };
 
-let S, picked, shown = [], sort, dir, page = 0;
+let S, picked, facetUi, shown = [], page = 0, days = '';
 
-// `skip` leaves one facet out, so its own menu and chart keep showing the alternatives.
+// `skip` leaves one facet out, so its own list keeps showing the alternatives.
 function matching(skip) {
-  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), n = $('days').value;
-  return S.rows.filter(r => (!n || S.inDays(r, n))
+  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  return S.rows.filter(r => (!days || S.inDays(r, days))
     && (!S.india || !$('india').checked || S.india(r))
     && words.every(w => r.text.includes(w))
     && Object.keys(S.facets).every(k => k === skip || !picked[k].size || values(r, k).some(v => picked[k].has(v))));
@@ -77,140 +75,151 @@ function toggle(key, value) {
   update();
 }
 
-function drawMenu(key, counts) {
-  const menu = $('m-' + key), panel = menu.querySelector('.panel'), size = picked[key].size;
-  menu.classList.toggle('on', size > 0);
-  menu.querySelector('summary').textContent = S.facets[key] + (size ? ` (${size})` : '');
-  const focused = panel.contains(document.activeElement) && document.activeElement.value;
-  const top = panel.scrollTop;
-  panel.replaceChildren(...[...counts].sort((a, b) => a[0].localeCompare(b[0])).map(([v, n]) => {
-    const label = el('label'), box = el('input');
+function drawFacet(key) {
+  const ui = facetUi[key], all = ui.counts, find = ui.find.value.trim().toLowerCase();
+  const found = find ? all.filter(([v]) => v.toLowerCase().includes(find)) : all;
+  const list = ui.open || find ? found : found.filter(([v], i) => i < topCount(key) || picked[key].has(v));
+  const focused = ui.box.contains(document.activeElement) && document.activeElement.value, top = ui.box.scrollTop;
+  ui.box.replaceChildren(...list.map(([v, n]) => {
+    const label = el('label', '', 'option'), box = el('input');
     box.type = 'checkbox'; box.value = v; box.checked = picked[key].has(v);
     box.onchange = () => toggle(key, v);
     label.append(box, el('span', v), el('span', num(n)));
     return label;
   }));
-  panel.scrollTop = top;
-  if (focused) [...panel.querySelectorAll('input')].find(b => b.value === focused)?.focus();
+  if (!list.length) ui.box.append(el('p', 'No match', 'option'));
+  ui.box.classList.toggle('all', ui.open);
+  ui.box.scrollTop = top;
+  if (focused) [...ui.box.querySelectorAll('input')].find(b => b.value === focused)?.focus();
+  ui.find.hidden = all.length <= 22 && !find;
+  ui.more.hidden = Boolean(find) || all.length <= topCount(key);
+  ui.more.textContent = ui.open ? 'Show fewer' : `Show all ${all.length}`;
 }
-function drawBars(key, counts) {
-  const box = $('c-' + key), max = Math.max(1, ...counts.map(c => c[1]));
-  const focused = box.contains(document.activeElement) && document.activeElement.dataset.value;
-  box.classList.toggle('dim', picked[key].size > 0);
-  const list = counts.filter(([v], i) => i < TOP || picked[key].has(v));
-  box.replaceChildren(...list.map(([v, n]) => {
-    const b = el('button', '', 'bar'), track = el('span', '', 'track'), fill = el('i');
-    b.type = 'button'; b.title = `${v}: ${n}`; b.dataset.value = v;
-    b.setAttribute('aria-pressed', picked[key].has(v));
-    fill.style.width = `calc((100% - 2.5rem) * ${n / max})`;
-    track.append(fill, el('span', num(n)));
-    b.append(el('span', v), track);
-    b.onclick = () => toggle(key, v);
-    return b;
+function buildFacets() {
+  facetUi = {};
+  $('facets').replaceChildren(...Object.entries(S.facets).map(([key, name]) => {
+    const group = el('section', '', 'facet'), find = el('input', '', 'find'), box = el('div', '', 'options');
+    const more = button('', 'text', () => { facetUi[key].open = !facetUi[key].open; drawFacet(key); });
+    find.type = 'search'; find.placeholder = 'Find a ' + name.toLowerCase(); find.setAttribute('aria-label', find.placeholder);
+    find.oninput = () => drawFacet(key);
+    box.setAttribute('role', 'group'); box.setAttribute('aria-label', name);
+    facetUi[key] = { find, box, more, open: false, counts: [] };
+    group.append(el('h3', name), find, box, more);
+    return group;
   }));
-  if (!list.length) box.append(el('p', 'Nothing matches these filters.', 'muted'));
-  if (focused) [...box.children].find(b => b.dataset.value === focused)?.focus();
-  $('note-' + key).textContent = 'Click to filter.'
-    + (counts.length > list.length ? ` Showing ${list.length} of ${counts.length}; all are in the filter above.` : '')
-    + (key === 'categories' ? ' A request can be in several.' : '');
 }
-function drawRow(r) {
-  const tr = el('tr');
-  tr.append(...S.columns.map(([key, , cell]) => {
-    if (key !== 'title') return cell ? cell(r) : el('td', values(r, key).join(', '));
-    const td = el('td', '', 'req'), b = el('button', r.title, 'title');
-    b.type = 'button'; b.setAttribute('aria-expanded', 'false');
-    b.onclick = () => {
-      const open = b.getAttribute('aria-expanded') === 'true';
-      b.setAttribute('aria-expanded', !open);
-      if (open) return tr.nextSibling.remove();
-      const row = el('tr', '', 'detail'), box = el('td');
-      box.colSpan = S.columns.length;
-      box.append(...S.detail(r));
-      row.append(box);
-      tr.after(row);
-    };
-    td.append(b);
-    return td;
-  }));
-  return tr;
+
+function dueBadge(row) {
+  const date = S.closes(row), n = Math.round((Date.parse(date) - Date.parse(day(0))) / 864e5);
+  const text = n <= 0 ? 'Closes today' : n === 1 ? '1 day left' : n <= 60 ? n + ' days left' : 'Open';
+  const due = el('p', '', 'due' + (n <= 3 ? ' urgent' : n <= 7 ? ' soon' : ''));
+  due.append(el('strong', text), document.createTextNode(' '), el('span', (n > 60 ? 'until ' : '') + showDate(date) + (row.time ? ', ' + row.time : '')));
+  return due;
 }
-function drawTable() {
+function drawResult(row) {
+  const li = el('li', '', 'result'), main = el('div'), h = el('h3'), meta = el('p', '', 'meta');
+  const [title, sub] = S.split(row);
+  h.append(button(title, '', () => openDetail(row)));
+  main.append(h);
+  if (sub) main.append(el('p', sub, 'sub'));
+  const countries = values(row, 'country');
+  meta.append(el('b', countries.length > 2 ? `${countries[0]} +${countries.length - 1}` : countries.join(', ')), ...S.meta(row).filter(Boolean).map(m => el('span', m)));
+  main.append(meta);
+  const due = dueBadge(row);
+  if (due.lastChild.textContent) due.insertBefore(el('br'), due.lastChild);
+  li.append(main, due);
+  return li;
+}
+function openDetail(row) {
+  const [title, sub] = S.split(row), h = el('h2', title), dl = el('dl');
+  h.id = 'd-title';
+  for (const [k, v] of S.facts(row)) {
+    if (!v) continue;
+    const div = el('div');
+    div.append(el('dt', k), el('dd', v));
+    dl.append(div);
+  }
+  $('d-tag').textContent = values(row, 'country').slice(0, 2).join(', ');
+  $('d-body').replaceChildren(h, dueBadge(row), ...(sub ? [el('p', sub)] : []), dl);
+  $('d-link').textContent = S.action;
+  $('d-link').href = row.url;
+  $('detail').showModal();
+  $('d-body').scrollTop = 0;
+}
+
+function drawResults() {
   const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
-  page = Math.min(page, pages - 1);
-  $('heads').replaceChildren(...S.columns.map(([key, name]) => {
-    const th = el('th'), b = el('button', name);
-    if (key === sort) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
-    b.type = 'button'; b.dataset.sort = key;
-    th.append(b);
-    return th;
-  }));
-  $('rows').replaceChildren(...shown.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map(drawRow));
-  $('count').textContent = shown.length ? `${num(shown.length)} of ${num(S.rows.length)} ${S.noun}` : `No ${S.noun} match. Remove a filter or press Reset.`;
+  $('results').replaceChildren(...shown.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map(drawResult));
   $('page').textContent = `Page ${num(page + 1)} of ${num(pages)}`;
   $('prev').disabled = page === 0;
   $('next').disabled = page >= pages - 1;
-  $('csv').disabled = !shown.length;
+  $('pager').hidden = pages === 1;
 }
 function sortShown() {
-  shown.sort((a, b) => dir * String(a[sort]).localeCompare(String(b[sort])) || b.published.localeCompare(a.published));
+  const [key, dir] = S.sorts[$('sort').value];
+  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  shown.sort((a, b) => dir * cmp(String(a[key]), String(b[key])) || cmp(b.published, a.published));
 }
 function update() {
   page = 0;
   shown = matching();
   sortShown();
-  for (const k in S.facets) {
-    const counts = tally(k);
-    drawMenu(k, counts);
-    if (S.charts[k]) drawBars(k, counts);
-  }
-  $('chips').replaceChildren(...Object.keys(S.facets).flatMap(k => [...picked[k]].map(v => {
-    const b = el('button', v + ' ×');
-    b.type = 'button'; b.setAttribute('aria-label', 'Remove filter ' + v);
-    b.onclick = () => toggle(k, v);
+  for (const k in S.facets) { facetUi[k].counts = tally(k); drawFacet(k); }
+  const noun = S.noun[shown.length === 1 ? 0 : 1];
+  $('count').replaceChildren(el('strong', num(shown.length)), ` open ${noun}`);
+  $('showresults').textContent = `Show ${num(shown.length)} ${noun}`;
+  const active = Object.keys(S.facets).flatMap(k => [...picked[k]].map(v => [v, () => toggle(k, v)]));
+  $('chips').replaceChildren(...active.map(([v, off]) => {
+    const b = button(v + ' ×', '', off);
+    b.setAttribute('aria-label', 'Remove filter ' + v);
     return b;
-  })));
-  $('stats').replaceChildren(...S.stats.map(([name, count]) => {
-    const card = el('div', '', 'card');
-    card.append(el('span', name, 'muted'), el('strong', num(count(shown))));
-    return card;
   }));
-  drawTable();
+  const on = active.length + (days ? 1 : 0) + (S.india && $('india').checked ? 1 : 0);
+  $('openfilters').textContent = on ? `Filters (${on})` : 'Filters';
+  $('reset').hidden = !on && !$('q').value;
+  $('empty').hidden = shown.length > 0;
+  $('csv').disabled = !shown.length;
+  drawResults();
 }
 function resetFilters() {
   picked = Object.fromEntries(Object.keys(S.facets).map(k => [k, new Set()]));
-  $('q').value = ''; $('days').value = ''; $('india').checked = false;
+  days = '';
+  $('q').value = ''; $('india').checked = false;
+  $('days').querySelector('input').checked = true;
+  for (const k in facetUi) facetUi[k].find.value = '';
 }
 
 function openSection() {
   const name = location.hash === '#requests' ? 'requests' : 'tenders';
   S = SECTIONS[name];
-  for (const a of document.querySelectorAll('nav a')) a.toggleAttribute('aria-current', a.hash === '#' + name);
+  for (const a of document.querySelectorAll('nav a')) a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   document.title = S.heading;
   $('heading').textContent = S.heading;
-  $('intro').textContent = S.intro;
+  $('intro').textContent = S.failed.length ? `Could not load ${S.failed.join(' and ')}. Please reload the page.` : S.intro;
   $('q').placeholder = S.search;
   $('indiabox').hidden = !S.india;
   $('portals').hidden = name !== 'tenders';
-  $('source').replaceChildren(...S.source);
-  $('days').replaceChildren(...S.days.map(([v, text]) => new Option(text, v)));
-  $('menus').replaceChildren(...Object.keys(S.facets).map(k => {
-    const menu = el('details', '', 'menu');
-    menu.id = 'm-' + k;
-    menu.append(el('summary', '', 'control'), el('div', '', 'panel'));
-    return menu;
-  }));
-  $('charts').replaceChildren(...Object.keys(S.charts).map(k => {
-    const card = el('div', '', 'card'), note = el('p', '', 'muted'), bars = el('div');
-    note.id = 'note-' + k; bars.id = 'c-' + k;
-    card.append(el('h2', S.charts[k]), note, bars);
-    return card;
-  }));
-  sort = S.sort; dir = S.dir;
-  resetFilters();
+  $('source').replaceChildren(...S.credit);
   $('updated').textContent = S.updated ? 'Updated ' + new Date(S.updated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  $('datelegend').textContent = S.dateLabel;
+  $('days').replaceChildren(...S.days.map(([v, text]) => {
+    const label = el('label'), radio = el('input');
+    radio.type = 'radio'; radio.name = 'days'; radio.value = v;
+    radio.onchange = () => { days = v; update(); };
+    label.append(radio, el('span', text));
+    return label;
+  }));
+  $('sort').replaceChildren(...S.sorts.map(([, , text], i) => new Option(text, i)));
+  buildFacets();
+  resetFilters();
+  showFilters(false);
   update();
-  if (S.failed.length) $('intro').textContent = `Could not load ${S.failed.join(' and ')}. Please reload the page.`;
+}
+function showFilters(open) {
+  const was = document.body.classList.contains('filtering');
+  document.body.classList.toggle('filtering', open);
+  if (open) $('closefilters').focus();
+  else if (was) $('openfilters').focus();
 }
 
 function downloadCsv() {
@@ -218,26 +227,31 @@ function downloadCsv() {
   const csv = '\ufeff' + [S.csv, ...shown.map(r => S.csv.map(k => r[k]))].map(r => r.map(cell).join(',')).join('\r\n');
   const a = el('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = `${S.noun.replace(' ', '-')}-${day(0)}.csv`;
+  a.download = `${S.noun[1].replace(' ', '-')}-${day(0)}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+function turn(by) {
+  page += by;
+  drawResults();
+  document.querySelector('.toolbar').scrollIntoView();
+  $('results').querySelector('button').focus({ preventScroll: true });
+}
 
-$('heads').onclick = e => {
-  const key = e.target.dataset.sort;
-  if (!key) return;
-  dir = key === sort ? -dir : key === 'published' ? -1 : 1;
-  sort = key; page = 0;
-  sortShown(); drawTable();
-  $('heads').querySelector(`[data-sort=${key}]`).focus();
-};
-$('days').onchange = $('q').oninput = $('india').onchange = () => update();
-$('prev').onclick = () => { page--; drawTable(); };
-$('next').onclick = () => { page++; drawTable(); };
+let typing;
+$('q').oninput = () => { clearTimeout(typing); typing = setTimeout(update, 120); };
+$('searchform').onsubmit = e => { e.preventDefault(); clearTimeout(typing); update(); document.querySelector('.toolbar').scrollIntoView(); };
+$('india').onchange = update;
+$('sort').onchange = () => { page = 0; sortShown(); drawResults(); };
+$('prev').onclick = () => turn(-1);
+$('next').onclick = () => turn(1);
 $('csv').onclick = downloadCsv;
-$('reset').onclick = () => { resetFilters(); update(); };
-document.addEventListener('click', e => document.querySelectorAll('.menu[open]').forEach(m => { if (!e.composedPath().includes(m)) m.open = false; }));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.menu[open]').forEach(m => { m.open = false; m.querySelector('summary').focus(); }); });
+$('reset').onclick = $('emptyreset').onclick = () => { resetFilters(); update(); };
+$('openfilters').onclick = () => showFilters(true);
+$('closefilters').onclick = $('showresults').onclick = () => showFilters(false);
+$('closedetail').onclick = () => $('detail').close();
+$('detail').onclick = e => { if (e.target === $('detail')) $('detail').close(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') showFilters(false); });
 
 async function load(name) {
   const s = SECTIONS[name];
@@ -249,13 +263,17 @@ async function load(name) {
       return { updated: data.updated, rows: data[s.list].map(row => ({ ...row, source })) };
     } catch { return { failed: source, rows: [] }; }
   }));
-  s.rows = parts.flatMap(p => p.rows).filter(s.isOpen);
+  s.rows = parts.flatMap(p => p.rows).filter(r => s.closes(r) >= day(0));
+  if (name === 'requests') { // the same request is sometimes posted several times
+    const seen = new Set();
+    s.rows = s.rows.filter(r => { const k = r.country + r.title; return !seen.has(k) && seen.add(k); });
+  }
   for (const row of s.rows) {
     row.url ??= `https://ted.europa.eu/en/notice/-/detail/${row.id}`; // left out of the EU file to keep it small
     row.text = s.searchIn.flatMap(k => row[k] ?? '').join(' ').toLowerCase();
   }
   s.updated = parts.map(p => p.updated).filter(Boolean).sort()[0]; // the oldest, so stale data shows
   s.failed = parts.map(p => p.failed).filter(Boolean);
-  $('n-' + name).textContent = `(${num(s.rows.length)})`;
+  $('n-' + name).textContent = num(s.rows.length);
 }
 Promise.all(Object.keys(SECTIONS).map(load)).then(() => { openSection(); window.addEventListener('hashchange', openSection); });
